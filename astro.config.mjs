@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
-import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeClean from './src/lib/rehype-clean.ts';
 import { showDrafts, workLinks } from './src/lib/work.ts';
@@ -18,7 +17,6 @@ export default defineConfig({
   markdown: {
     processor: unified({ rehypePlugins: [[rehypeClean, { links: workLinks('content/work/en', showDrafts(process.env), base) }]] }),
   },
-  integrations: [react()],
   vite: { plugins: [tailwindcss()] },
   i18n: {
     defaultLocale: 'en',

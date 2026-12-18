@@ -2,9 +2,6 @@ import { expect, test } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { ALWAYS, allSlugs, htmlFiles, publishedSlugs } from './helpers';
 
-// Astro closes every island with this marker. It goes away when React is removed in Task 8.
-const withoutIslandMarkers = (html: string) => html.replaceAll('<!--astro:end-->', '');
-
 test('only published case studies are built', () => {
   for (const slug of allSlugs())
     expect(existsSync(`dist/en/work/${slug}/index.html`), slug).toBe(publishedSlugs().includes(slug));
@@ -16,7 +13,7 @@ test('no owner note and no comment in any public page', () => {
     for (const f of htmlFiles(dir)) {
       const html = readFileSync(f, 'utf8');
       expect(html, f).not.toContain('TODO');
-      expect(withoutIslandMarkers(html), f).not.toContain('<!--');
+      expect(html, f).not.toContain('<!--');
       expect(html.toLowerCase(), f).not.toContain('awaiting the owner');
     }
   }
@@ -26,7 +23,7 @@ test('the drafts build cleans all eleven case studies', () => {
   for (const slug of allSlugs()) {
     const html = readFileSync(`dist-drafts/en/work/${slug}/index.html`, 'utf8');
     expect(html, slug).not.toContain('TODO');
-    expect(withoutIslandMarkers(html), slug).not.toContain('<!--');
+    expect(html, slug).not.toContain('<!--');
     expect(html, slug).not.toMatch(/<h2[^>]*>[^<]*<\/h2>\s*(<h2|<\/div>)/); // no heading left empty
     expect(html, slug).not.toMatch(/<code>[a-z0-9-]+<\/code>:/); // no raw slug in Related
   }

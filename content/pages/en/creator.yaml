@@ -1,3 +1,17 @@
+# owner's paragraph; punctuation edits only, 2026-12-18
+intro: "Started late 2020 as a joke, just imitating Japanese-related trends as a half-Japanese Thai creator. But the content blew up. I leaned into it. Japanese subculture, music, anime, film, everyday culture. My edge was making 1–2 minute videos when most TikTok content was far shorter. That, plus combining videography, editing, and actual Japanese fluency, built something distinct. What it taught me was that intrinsic motivation, people watching because they genuinely want to learn, makes informal education remarkably sticky. Also my hairstyle changes everytime i shoot a vdo idk why lol."
+
+# the three genres; names equal the genre values in data/videos.yaml. Descriptions moved from the old page, em-dashes turned into commas
+genres:
+  - name: "J-Music"
+    description: "Unpacking songs, lyrics, and artist stories, from Fujii Kaze, Ado, and YOASOBI to Vaundy. Translating context and soundscapes for Thai listeners."
+  - name: "Anime"
+    description: "Anime openings, Studio Ghibli dialogues, and Japanese pop-culture phenomena (Chainsaw Man, One Piece Film Red, Zutomayo) breaking down what gives them global impact."
+  - name: "Japanese Studies"
+    description: "Language nuances and slang (\"byou\"), everyday cultural patterns, food obsession, and honest insights into studying in Japan on a MEXT scholarship at UTokyo."
+
+production: "Over 10 years of visual storytelling for international organizations, tech startups, and youth initiatives."
+
 stills:                                # 18 stills from the showreel and video productions, moved from home.yaml
   - { src: "media/01.jpg", alt: "UN IOM documentary filming" }
   - { src: "media/02.jpg", alt: "Great to Growth Forum" }

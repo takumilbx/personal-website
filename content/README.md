@@ -39,6 +39,7 @@ content/
 - **A timeline event:** add an entry to `data/timeline.yaml`.
 - **Home page copy or settings:** edit `pages/en/home.yaml`. Values marked `default` were chosen by the builder and are waiting for the owner's confirmation.
 - **CV changes:** edit `data/cv.yaml`. The web CV and the PDF are both generated from it.
+- **A video thumbnail:** save it as `src/assets/images/videos/<video id>.jpg`, where the id is the video's `id` in `data/videos.yaml` (the number at the end of its TikTok address). It is optional: a video without one shows as a text card on the Creator page.
 - **Creator statistics:** paste the figures from a TikTok analytics export into `data/creator-stats.yaml` and set `asOf`. Leave a field empty rather than estimate it.
 
 ## Naming
