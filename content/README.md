@@ -1,49 +1,73 @@
 # Content
 
-Everything the site shows lives in this folder. No code here, only Markdown and YAML.
+Everything the site says lives in this folder, as Markdown and YAML. No code here. Change a file, commit it, and the next deploy shows the change.
 
 ## Layout
 
 ```
 content/
 ├── README.md              this file
+├── site.yaml              name, navigation, social links, contact email, latest video
 ├── _templates/            copy one of these to start a new entry
-├── pages/{en,th,ja}/      one Markdown file per site page (prose sections); en/home.yaml holds the landing-page copy and settings
-├── work/{en,th,ja}/       one Markdown file per case study
-├── writing/{en,th,ja}/    one Markdown file per post
+├── pages/en/              the copy of each page the site shows (see the table below)
+├── pages/{th,ja}/         Thai and Japanese placeholders, not built
+├── work/en/               one Markdown file per case study
+├── work/{th,ja}/          empty, for later translations
+├── writing/{en,th,ja}/    empty, for later posts (the site has no Writing page now)
 ├── data/                  shared structured data (YAML), not translated
-└── i18n/                  interface strings per language (navigation, buttons)
+└── i18n/                  interface strings per language (not used by the site yet)
 ```
 
-## Two rules
+## What reads what
 
-1. **Prose is per language. Data is shared.**
-   Pages, case studies, and posts have an `en/`, `th/`, and `ja/` copy. Publications, talks, videos, collaborations, the timeline, creator statistics, and the CV are single YAML files used by every language.
+| File | Used by | What it holds |
+|---|---|---|
+| `site.yaml` | every page | `name`; `nav` (the navigation); `social` (TikTok, Instagram, LinkedIn); `contact.email`; `latestVideo` |
+| `pages/en/home.yaml` | Home, Links | `title`, `description`, `name`, the identity `lines`, `hero` (images and alt text), the `doors` lines |
+| `pages/en/about.yaml` | About | the `opening` paragraph and the three "งาน 仕事 Work" items |
+| `pages/en/creator.yaml` | Creator | the `intro` paragraph, the three `genres` with descriptions, and the 18 production `stills` |
+| `data/videos.yaml` | Creator | the selected videos, grouped by `genre` |
+| `data/collabs.yaml` | Creator | collaborations |
+| `data/creator-stats.yaml` | Creator | the figures and their `asOf` date |
+| `data/timeline.yaml` | About | the timeline |
+| `work/en/*.md` | Work index and case-study pages, and About (timeline links) | case studies |
 
-2. **English is the source. Thai and Japanese are placeholders until translated.**
-   Every prose file has `status:` in its frontmatter. Only `published` files are built. A missing or placeholder translation falls back to the English page with a small notice.
+The site does not read these at present: `pages/en/*.md` (the old page outlines, `home.md`, `cv.md`, `now.md`, `research.md`, `writing.md` and the rest), `data/cv.yaml`, `data/publications.yaml`, `data/talks.yaml`, `i18n/`, and everything in `th/` and `ja/`. They stay for later.
 
-## Status values
+## Rules
+
+1. **English is the source.** Thai and Japanese are placeholders until translated. The `/en/` address prefix stays so they can be added later without changing addresses.
+2. **Lines marked `# default` in a YAML file** were written by the builder, not by you. They wait for your decision (`docs/checklist.md`, item 2). Text you wrote is moved, not reworded.
+3. **Only `status: published` case studies are public.** A deploy never builds `draft` or `placeholder` ones.
 
 | status | meaning |
 |---|---|
 | `placeholder` | the file holds the slot; the body is not real content |
-| `draft` | real content, not ready to publish |
-| `published` | live on the site |
+| `draft` | real content, not ready to publish; not built |
+| `published` | public: its page, and the Work link, Home door and Links button that lead to it |
+
+While no case study is `published`, there is no Work page, no Work link, no Work door and no Work button. To read drafts on your own computer, run `SHOW_DRAFTS=1 npm run dev` and open http://localhost:4321/en/work/.
+
+## What the site does to a case study
+
+- HTML comments such as `<!-- TODO owner: ... -->` are removed from the page. They never show, so you can leave them while you work.
+- A heading with nothing under it is left out. "What I would do differently" stays hidden until you write it.
+- In the Related list, write each item as the slug in backticks, for example ``- `hin-lad-nai`: why it relates``. A published slug becomes a link titled with that case study's title. An item that points at an unpublished one is left out, and an empty list disappears with its heading.
+- The file name and the `slug:` line must be the same word (`hin-lad-nai.md` has `slug: hin-lad-nai`).
 
 ## How to add things
 
-- **A case study:** copy `_templates/case-study.md` to `work/en/<slug>.md`. Keep the seven sections. Add `work/th/<slug>.md` and `work/ja/<slug>.md` later with the same slug.
-- **A post:** copy `_templates/post.md` to `writing/en/<slug>.md`.
-- **A publication, talk, video, or collaboration:** add an entry to the matching file in `data/`. Each file starts with a commented example.
-- **A timeline event:** add an entry to `data/timeline.yaml`.
-- **Home page copy or settings:** edit `pages/en/home.yaml`. Values marked `default` were chosen by the builder and are waiting for the owner's confirmation.
-- **CV changes:** edit `data/cv.yaml`. The web CV and the PDF are both generated from it.
+- **A case study:** copy `_templates/case-study.md` to `work/en/<slug>.md`. Keep the six sections. Fill the frontmatter, then set `status: published` when you are ready.
+- **A case study's pictures:** save up to three as `src/assets/images/work/<slug>/1.jpg`, `2.jpg` and `3.jpg`. Each is optional. `1.jpg` is also the cover on the Work index. Without pictures the page shows text only. The `cover:` line in the frontmatter is not used.
 - **A video thumbnail:** save it as `src/assets/images/videos/<video id>.jpg`, where the id is the video's `id` in `data/videos.yaml` (the number at the end of its TikTok address). It is optional: a video without one shows as a text card on the Creator page.
+- **A timeline event:** add an entry to `data/timeline.yaml`. The date must be `YYYY` or `YYYY-MM`; an entry with any other date is skipped. An entry links to a case study only when `link:` is that case study's slug and it is published, or a full web address.
+- **A video or collaboration:** add an entry to `data/videos.yaml` or `data/collabs.yaml`.
 - **Creator statistics:** paste the figures from a TikTok analytics export into `data/creator-stats.yaml` and set `asOf`. Leave a field empty rather than estimate it.
+- **Home page copy:** edit `pages/en/home.yaml`. **About copy:** `pages/en/about.yaml`. **Creator copy:** `pages/en/creator.yaml`.
+- **A public email address, or the latest-video button:** set `contact.email` or `latestVideo` in `site.yaml`. Empty means the email link on Contact and the "Latest video" button on Links are hidden.
 
 ## Naming
 
-- Slugs: lowercase, hyphens, no dates. `broadband-school`, not `2024-broadband-school`.
+- Slugs: lowercase letters, digits and hyphens, no dates. `broadband-school`, not `2024-broadband-school`.
 - Dates: `YYYY-MM-DD`. Month precision is fine for periods: `YYYY-MM`. Ongoing work: `end: present`.
-- Images: once the site is scaffolded they go under `public/images/<collection>/<slug>/` and are referenced by path in frontmatter.
+- Images: JPG, under `src/assets/images/`. The build checks them and resizes them; a path that names no file stops the build for required images and is skipped for optional ones.

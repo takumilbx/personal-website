@@ -1,6 +1,6 @@
 # Personal website: structure plan
 
-Status: draft v4, 2026-09-21 (v1 to v3 reviewed by the owner; decisions recorded in section 12; the site is scaffolded and the home page is built)
+Status: draft v4, 2026-09-21; the site was rebuilt on 2026-12-18 (see the last rows of section 12 and `docs/superpowers/specs/2026-12-18-site-rebuild-design.md`). Where this plan and the rebuild differ, the rebuild wins.
 Owner: Takumi Oshiyama
 Domain: not yet chosen; takumyi.com is the working suggestion (section 8)
 Purpose of this document: agree on what the site is, who it serves, which pages exist, and how content is organised, before any code is written.
@@ -20,7 +20,7 @@ Four audiences arrive with different questions. They are weighted equally: no au
 | Brands, event organisers, media | TikTok / Instagram profile | Channel identity, audience, past collaborations, how to book | `/creator` |
 | Followers | TikTok / Instagram bio link | Quick links, latest content, who this person is | `/links`, `/` |
 
-Design consequence, revised 2026-09-21: the home page is the dark landing page specified in `docs/landing-page-brief.md` (marquee name, portrait, media rows, About, What I do, Projects). Its header and drawer carry the switchboard role. Each section is still its own sub-page.
+Design consequence, revised 2026-12-18: the home page is one screen: the name, the portrait over the Fuji photo, the identity lines, and a door to each of Work (once a case study is published), Creator and About. The header carries the navigation. Each section is still its own sub-page.
 
 ## 2. Positioning
 
@@ -61,9 +61,10 @@ Decision: English only at launch. Thai and Japanese exist as placeholder files i
 
 All paths above sit under a locale prefix (`/en/about`). Every section is a separate page.
 
-Primary navigation (desktop): Work · Research · Creator · Writing · About · Contact, plus a language switch.
-Mobile: the same items in a sheet menu.
-Footer: socials, email, `/cv`, `/links`, language switch.
+Built on 2026-12-18: `/`, `/about`, `/creator`, `/contact`, `/links`, and `/work` with `/work/[slug]` once a case study is published. `/research`, `/writing`, `/cv` and `/now` are removed until there is content for them.
+
+Primary navigation, as built: Work (only when a case study is published) · Creator · About · Contact, on one row, with no menu button and no language switch.
+Footer: "Takumi Oshiyama, 2026" and the TikTok, Instagram and LinkedIn links. `/links` has neither header nor footer.
 
 ## 5. Page specifications
 
@@ -71,7 +72,7 @@ The Markdown skeleton for every page below already exists in `content/pages/en/`
 
 ### Home `/`
 
-Built 2026-09-21 to `docs/landing-page-brief.md`, which replaces the earlier switchboard spec. Copy and settings live in `content/pages/en/home.yaml`; the three project cards are the case studies marked `featured: true`. Placeholders stand in for the portrait, the media rows, and the project images until the owner supplies assets.
+Rebuilt 2026-12-18 (spec section 7.6); `docs/landing-page-brief.md` is superseded. Copy and settings live in `content/pages/en/home.yaml` and `content/site.yaml`.
 
 ### About `/about`
 
@@ -159,7 +160,7 @@ Templates for a page, a case study, and a post are in `content/_templates/`.
 
 ## 7. Recommended stack
 
-Decision, 2026-09-21: Astro 7 with React islands for the animated sections, Tailwind CSS 4, Framer Motion, and Lucide, static output. Scaffolded and building; see the README for commands.
+Decision, 2026-09-21: Astro 7, Tailwind CSS 4, static output. Revised 2026-12-18: no React, Framer Motion or Lucide, and no client-side JavaScript. See the README for commands.
 
 Why Astro rather than Next.js for this site:
 
@@ -205,29 +206,30 @@ Alternatives, in order of fit:
 
 A reasonable path: deploy the first build to Cloudflare Pages on its free `*.pages.dev` subdomain, then attach the domain once the registration is sorted.
 
-Interim hosting, 2026-09-22: the owner asked to see the site on GitHub first. `.github/workflows/deploy.yml` builds on every push to `main` or a `claude/**` branch with `SITE_BASE=/personal-website` and publishes to GitHub Pages at https://takumilbx.github.io/personal-website/. Every internal link and asset path goes through `withBase()` so the same code serves at the root on a custom domain. Two settings live outside the repository and must be set once by the owner: Pages must be switched on (Settings, Pages, Build and deployment, Source: GitHub Actions), and if the `github-pages` environment restricts deployment branches, the `claude/**` branch must be allowed or the work merged to `main`.
+Interim hosting, 2026-09-22: the owner asked to see the site on GitHub first. `.github/workflows/deploy.yml` builds (since 2026-12-18, on `main`, the working branch `claude/admiring-babbage-yiyhwg` and manual dispatch, after the tests pass) with `SITE_BASE=/personal-website` and publishes to GitHub Pages at https://takumilbx.github.io/personal-website/. Every internal link and asset path goes through `withBase()` so the same code serves at the root on a custom domain. Two settings live outside the repository and must be set once by the owner: Pages must be switched on (Settings, Pages, Build and deployment, Source: GitHub Actions), and if the `github-pages` environment restricts deployment branches, the working branch must be allowed or the work merged to `main`.
 
 ## 9. Repository layout
 
 ```
 personal-website/
-├── docs/                        plan, briefs, candidates, design directions and exploration
+├── docs/                        plan, briefs, candidates, design directions and exploration, the rebuild's spec and plan
 ├── content/                     all site content; see content/README.md
+│   ├── site.yaml                name, navigation, social links, contact email, latest video
 │   ├── _templates/
-│   ├── pages/{en,th,ja}/        page shells; en/home.yaml holds the landing-page copy
+│   ├── pages/en/                home.yaml, about.yaml, creator.yaml (read by the site); older page outlines (.md) and th/ja placeholders (not read)
 │   ├── work/{en,th,ja}/         case studies (eleven English drafts)
 │   ├── writing/{en,th,ja}/
-│   ├── data/                    cv, timeline, publications, talks, videos, collabs, creator stats
+│   ├── data/                    videos, collabs, creator stats and timeline are read; cv, publications and talks are not
 │   └── i18n/
-├── public/                      favicon, placeholders, _redirects (Cloudflare), later images and PDFs
+├── public/                      favicon, app icon, social preview image
 ├── src/
+│   ├── assets/images/           every photograph, processed by Astro
 │   ├── content.config.ts        the work collection, read from content/work/en
-│   ├── lib/content.ts           YAML reader for content/
-│   ├── styles/global.css        Tailwind theme tokens, keyframes, reduced-motion rules
-│   ├── layouts/                 Base (document head) and Page (section pages)
-│   ├── components/home/         Hero, HeroChrome, MediaMarquee, About, Services, Projects, ClosingFooter
-│   ├── components/ui/           FadeIn, Magnet, AnimatedText, GhostButton
-│   └── pages/                   index (redirect), en/ (home, work, work/[slug], links, stubs)
+│   ├── lib/                     publishing gate, navigation, images, timeline, Markdown clean-up
+│   ├── styles/global.css        colours, type, motion
+│   ├── layouts/, components/    shared frame: head, header, footer
+│   └── pages/                   index (redirect), en/ (home, about, creator, contact, links, work), 404, robots.txt
+├── tests/                       unit (Vitest) and site (Playwright)
 ├── .claude/skills/              vendored design skills; see its README
 ├── astro.config.mjs
 ├── package.json
@@ -241,7 +243,7 @@ personal-website/
 - SEO: per-page title and description, Open Graph image, `hreflang`, Person structured data on `/about`, `sitemap.xml`, RSS for `/writing`.
 - Privacy: cookieless analytics only. The contact form forwards messages and does not store them on the site.
 - Typography: Latin, Thai, and Japanese faces that harmonise, chosen now even though only English ships first. Candidates: Inter + Noto Sans Thai + Noto Sans JP, or the IBM Plex family, which covers all three scripts.
-- Design: neutral. One accent colour, generous white space, no audience-specific styling. Three candidate directions (Register, Feature, Explainer), each with trilingual typography and light and dark tokens, are proposed in `docs/design-directions.md`, with the recommendation being Register. The rendered comparison is `docs/design-preview.html`, published at https://claude.ai/artifact/7pu1sUws3qpYnMmRPe95di. The owner picks one before the layout is scaffolded.
+- Design (as of 2026-12-18 there is no accent colour: ink and cream only, see the spec, section 7.4): neutral, generous white space, no audience-specific styling. Three candidate directions (Register, Feature, Explainer), each with trilingual typography and light and dark tokens, are proposed in `docs/design-directions.md`, with the recommendation being Register. The rendered comparison is `docs/design-preview.html`, published at https://claude.ai/artifact/7pu1sUws3qpYnMmRPe95di. The owner picks one before the layout is scaffolded.
 
 ## 11. Build order
 
@@ -298,6 +300,11 @@ Phase 3:
 | 2026-09-21 | The combined landing page in `docs/landing-page-brief.md` is the home page, built inside Astro with React islands | Owner |
 | 2026-09-21 | Kanit, ink `#0C0C0C` and cream `#efeee9`, dark only, three nav labels, confirmed socials, and CV-derived copy applied as defaults on the home page until the owner answers the brief's questions | Builder; every default is marked in `content/pages/en/home.yaml` |
 | 2026-09-22 | Interim hosting on GitHub Pages from the working branch; the owner enabled Pages with the GitHub Actions source and allowed the `claude/**` branch in the `github-pages` environment | Owner |
+| 2026-12-18 | Rebuild approach B chosen: keep the content, replace the design (design B) | Owner ("Use your proposal") |
+| 2026-12-18 | No client-side JavaScript; React, Framer Motion and Lucide removed | Builder's call |
+| 2026-12-18 | Work is hidden until a case study is `published`: no route, navigation item, door or button | Builder's call |
+| 2026-12-18 | The deploy workflow runs on `main`, the working branch and manual dispatch, no longer on every `claude/**` branch, and runs the tests first | Builder's call |
+| 2026-12-18 | Research, Writing, CV and Now routes removed until there is content | Builder's call |
 
 ## 13. Open items
 

@@ -1,75 +1,65 @@
-# Launch checklist
+# Owner checklist
 
-Your list, in the order to do things. Items marked **(me)** are mine and start as soon as the item above them is done. Tick a box by editing this file on GitHub (pencil icon) or just tell me and I will tick it.
+Seven decisions the rebuild leaves to you, in order. Each says which file to edit and what to put there. None of them stops the site from building; each stops the thing it names. Tick a box by editing this file on GitHub (pencil icon) or tell the assistant and it will tick it.
 
-How to hand me files: drop them into the repository at the path given (GitHub, "Add file", "Upload files", on this branch), or send them in chat and I will place them.
+Source: section 8 of `docs/superpowers/specs/2026-12-18-site-rebuild-design.md`.
 
-## 1. Now: make the home page real
+## 1. Which case studies to publish
 
-- [x] Portrait cutout, PNG with a transparent background, at least 2000 px tall, head in the upper half. Path: `public/images/home/portrait.png`
-- [x] Background photo, at least 2560 px wide, dark enough for cream text. Path: `public/images/home/hero-background.jpg` (B2 Fuji at dusk)
-- [x] 16 to 21 media stills or thumbnails from @takumyi, 16:9. Path: `public/images/media/01.jpg` to `18.jpg`
-- [x] 9 project images, three per featured case study, at least 1600 px on the long side. Paths: `public/images/work/bangkok-education-policy-map/1.jpg` to `3.jpg`, same for `digital-classroom-vs-giga-school` and `edsy-japan-market-entry`
-- [x] Favicon (512 px square) and a social preview image (1200 by 630 px). Paths: `public/images/icon.png`, `public/images/social.jpg`
-- [ ] Open `content/pages/en/home.yaml` and decide each line marked `default`:
-  - [ ] Marquee text and browser title (now "Takumi — Oshiyama")
-  - [ ] Brand word top left (now "Takumi") and year (now 2026)
-  - [ ] Three nav labels (now Work, Creator, About)
-  - [ ] Footer lines, three left and two right
-  - [ ] About paragraph (drafted from your CV, about 55 words)
-  - [ ] Five "What I do" items
-  - [ ] Project categories and the button label
-- [ ] YouTube and X: say yes with the links, or no
-- [x] **(me)** Wire the assets, replace every placeholder, tune the hero over the real photo, add font preloading and Open Graph tags
+Blocks: the whole Work section. Until one is published there is no Work page, no Work link, no Work door on Home and no Work button on Links.
 
-## 2. Next: the two most-visited section pages
+- [ ] Answer the confidentiality questions for the Edsy work (`content/work/en/edsy-japan-market-entry.md`) and the 2025 Bangkok work (`content/work/en/bma-act-public-feedback.md` and `content/work/en/bma-teacher-student-ratio-map.md`): what may be public.
+- [ ] In each case study you want public, answer or delete the `<!-- TODO owner: ... -->` notes, then change `status: draft` to `status: published` in the top block of the file.
 
-- [x] Export TikTok analytics (followers, 28-day views, audience by country and age) and send it, or paste into `content/data/creator-stats.yaml`
-- [x] Pick 6 to 9 videos for the Creator page: link, title, format, date. Goes in `content/data/videos.yaml`
-- [x] List brand or event collaborations: brand, campaign, date, what you delivered. Goes in `content/data/collabs.yaml`
-- [x] **(me)** Build the Creator page from those files
-- [ ] Answer the confidentiality checks: what may be public about the Edsy work (Gakken, pilot-school list, market analysis) and the 2025 Bangkok work (dashboards, analysis)
-- [ ] Go through the 11 case-study files in `content/work/en/` and answer the `TODO owner` comments, especially "What I would do differently" in each
-- [ ] Send links to public artefacts: the deck for the 47 policies, the ESCAP paper is already linked, thesis PDF, dashboard screenshots if allowed
-- [ ] **(me)** Publish the case studies, add filters and covers to the work index
+## 2. The lines the builder wrote (marked `default`)
 
-## 3. Then: the remaining pages
+Blocks: nothing, but they are the builder's words, not yours.
 
-- [ ] Confirm the About page story and timeline (drafted from your CV), and give the @takumyi channel start date
-- [ ] Send the research plan PDF and the senior thesis PDF, or say they stay private
-- [ ] Decide: public email address on the contact page, yes or no
-- [ ] Write the Now page: what this season looks like, a few lines
-- [ ] **(me)** Build About, Research, Contact, CV page with generated PDF, Now, a 404 page
-- [ ] Optional: three posts for the Writing section, or leave it hidden
+- [ ] `content/pages/en/home.yaml`: the four identity lines under `lines:`, and the Work door line under `doors:`. The Creator and About door lines are your own sentences.
+- [ ] The contact paragraph: the sentence in `src/pages/en/contact.astro` that begins "Research collaboration, speaking, or brand work."
+- [ ] The 404 line: "This page does not exist." in `src/pages/404.astro`.
 
-## 4. Before launch
+## 3. A public email address, yes or no
 
-- [ ] Read every page once for voice and facts, and send corrections
-- [ ] Open the home page and `/en/links/` on your phone from inside TikTok and Instagram, and note anything that feels wrong
-- [ ] Pick analytics: Plausible or Umami, create the account, send the site ID
-- [ ] **(me)** Accessibility pass, performance to Lighthouse 90 or above on mobile, page crossfade, sitemap, structured data, analytics wired
+Blocks: the email link on Contact.
 
-## 5. Launch
+- [ ] Yes: put the address in `content/site.yaml` under `contact:` as `email: "..."`. An email link then appears on Contact. No: leave it empty.
+- [ ] An email address already sits in `content/data/cv.yaml`, and so in the public repository and its history. Removing it from the history is a separate, destructive step. Do it only if you say so explicitly.
 
-- [ ] Check the domain shortlist at a registrar (takumyi.com first, then takumyi.me) and register one
-- [ ] Decide hosting: Cloudflare Pages (recommended) or keep GitHub Pages with the custom domain
-- [ ] **(me)** Point the build at the domain, remove the preview noindex, set up DNS with you, verify HTTPS
-- [ ] Merge the working branch into `main` (I open the pull request, you press merge)
-- [ ] Put `/links` in your TikTok and Instagram bios
-- [ ] **(me)** Final check of every route on the live domain
+## 4. Video thumbnails
 
-## 6. After launch
+Blocks: pictures on the Creator page. Without them each video shows as a text card.
 
-- [ ] Thai versions of Creator and Links, then the rest
-- [ ] Japanese versions of About and Research
-- [ ] Media-kit PDF for brands
-- [ ] Decide whether the reading pages keep the dark landing-page look or take one of the explored directions
-- [ ] Keep the timeline, CV data, and case studies current
+- [ ] Someone with access to TikTok saves one image per selected video as `src/assets/images/videos/<video id>.jpg`. The video id is the `id` of that video in `content/data/videos.yaml` (the number at the end of its TikTok address). Portrait pictures (9 to 16) fit best.
 
-## Open decisions
+## 5. Fresh Creator figures
 
-- [ ] Public email on the site
-- [ ] Domain and hosting
-- [ ] Analytics provider
-- [ ] Section-page design
-- [ ] YouTube and X links
+Blocks: the figures row on Creator. The current ones are from April 2026.
+
+- [ ] Export TikTok analytics, then update `content/data/creator-stats.yaml`: the numbers under `overview:` and `asOf:` (for example `"2026-12"`). Leave a field empty rather than estimate it.
+
+## 6. Domain, hosting, analytics, YouTube and X
+
+Blocks: launch on your own address.
+
+- [ ] Domain: check `takumyi.com`, then `takumyi.me`, at a registrar and register one.
+- [ ] Hosting: Cloudflare Pages, or keep GitHub Pages with the domain.
+- [ ] Analytics: pick Plausible or Umami and create the account.
+- [ ] YouTube and X: say yes with the links (they go into `social:` in `content/site.yaml`), or say no.
+
+## 7. Delete the two old branches after the merge
+
+Blocks: nothing. Tidy-up.
+
+- [ ] After the pull request into `main` is merged, delete `claude/portfolio-website-structure-0mf4ns` and `claude/nice-hypatia-c4tfg4` on GitHub (Branches page, bin icon).
+
+## How to publish a case study
+
+1. Open the file in `content/work/en/`, for example `content/work/en/hin-lad-nai.md`.
+2. In the block between the two `---` lines at the top, change `status: draft` to `status: published`.
+3. Commit it. The deploy then builds:
+   - the case study page, at `/en/work/<slug>/` (the slug is in the file's `slug:` line);
+   - the Work link in the navigation;
+   - the Work door on Home;
+   - the Work button on Links;
+   - the Work index page at `/en/work/`.

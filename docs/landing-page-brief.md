@@ -1,3 +1,5 @@
+Superseded on 2026-12-18 by `docs/superpowers/specs/2026-12-18-site-rebuild-design.md`.
+
 # Landing page brief: two reference prompts combined
 
 Status: v2, 2026-09-21. The owner answered question 1 (this is the home page, built inside Astro) and the page is built; section 11 lists the defaults applied for the other questions and what is still needed.
