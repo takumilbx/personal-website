@@ -6,6 +6,7 @@ import { expectNoAxeViolations, publishedSlugs } from './helpers';
 const site = load(readFileSync('content/site.yaml', 'utf8')) as {
   name: string;
   social: { label: string; href: string }[];
+  contact: { email?: string | null };
 };
 
 const FRAMED = ['/en/contact/', '/en/about/', '/en/nope/'];
@@ -26,7 +27,7 @@ for (const route of FRAMED) {
 
 test('header shows the name and the nav from site.yaml', async ({ page }) => {
   await page.goto('/en/contact/');
-  await expect(page.locator('header a').first()).toHaveText('Takumi Oshiyama');
+  await expect(page.locator('header a').first()).toHaveText(site.name);
   const labels = await page.locator('header nav a').allTextContents();
   expect(labels.map((l) => l.trim())).toEqual(
     publishedSlugs().length ? ['Work', 'Creator', 'About', 'Contact'] : ['Creator', 'About', 'Contact'],
@@ -38,12 +39,12 @@ test('no menu button', async ({ page }) => {
   await expect(page.locator('button')).toHaveCount(0);
 });
 
-test('footer shows the name, the build year and three social links', async ({ page }) => {
+test('footer shows the name, the build year and every social link', async ({ page }) => {
   await page.goto('/en/contact/');
   const footer = page.locator('footer');
-  await expect(footer).toContainText(`Takumi Oshiyama, ${new Date().getFullYear()}`);
+  await expect(footer).toContainText(`${site.name}, ${new Date().getFullYear()}`);
   const links = footer.locator('a');
-  await expect(links).toHaveCount(3);
+  await expect(links).toHaveCount(site.social.length);
   expect(await links.allTextContents()).toEqual(site.social.map((s) => s.label));
   for (const [i, s] of site.social.entries()) {
     await expect(links.nth(i)).toHaveAttribute('href', s.href);
@@ -75,10 +76,17 @@ test('links show a visible focus ring', async ({ page }) => {
   expect(outline).toEqual({ tag: 'A', style: 'solid', width: '2px' });
 });
 
-test('contact shows no email link while site.yaml has none', async ({ page }) => {
-  test.skip((load(readFileSync('content/site.yaml', 'utf8')) as { contact: { email: string } }).contact.email !== '');
+test('contact shows an email link exactly when site.yaml has an address', async ({ page }) => {
+  const email = (site.contact?.email ?? '').trim();
   await page.goto('/en/contact/');
-  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  const mail = page.locator('a[href^="mailto:"]');
+  if (!email) {
+    await expect(mail).toHaveCount(0);
+    return;
+  }
+  await expect(mail).toHaveCount(1);
+  await expect(mail).toHaveAttribute('href', `mailto:${email}`);
+  await expect(mail).toContainText(email);
 });
 
 test('removed routes are gone', async ({ request }) => {

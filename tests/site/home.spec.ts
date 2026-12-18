@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAxeViolations, publishedSlugs, transferKB } from './helpers';
+import { contentYaml, expectNoAxeViolations, publishedSlugs, transferKB } from './helpers';
+
+const { name } = contentYaml<{ name: string }>('site.yaml');
 
 const intersects = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -17,7 +19,7 @@ async function imageTypes(page: Page, url: string): Promise<string[]> {
 test('the name is static text and fully visible', async ({ page }) => {
   await page.goto('/en/');
   const h1 = page.locator('h1');
-  await expect(h1).toHaveText('Takumi Oshiyama');
+  await expect(h1).toHaveText(name);
   const box = await h1.boundingBox();
   expect(box!.x).toBeGreaterThanOrEqual(0);
   expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);

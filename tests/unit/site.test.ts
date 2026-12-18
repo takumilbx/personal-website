@@ -6,7 +6,3 @@ test('navItems hides Work when there is none', () => {
   expect(navItems(site, false).map((n) => n.key)).toEqual(['creator', 'about', 'contact']);
   expect(navItems(site, true).map((n) => n.key)).toEqual(['work', 'creator', 'about', 'contact']);
 });
-
-test('site.yaml ships with no email', () => {
-  expect(loadSite().contact.email).toBe('');
-});

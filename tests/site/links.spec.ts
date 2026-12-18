@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import { expectNoAxeViolations, publishedSlugs, transferKB } from './helpers';
 
-const site = load(readFileSync('content/site.yaml', 'utf8')) as { latestVideo: string };
+const site = load(readFileSync('content/site.yaml', 'utf8')) as { name: string; latestVideo: string };
 
 test('buttons', async ({ page }) => {
   await page.goto('/en/links/');
@@ -20,7 +20,7 @@ test('no header and no footer', async ({ page }) => {
   await page.goto('/en/links/');
   await expect(page.locator('header')).toHaveCount(0);
   await expect(page.locator('footer')).toHaveCount(0);
-  await expect(page.locator('h1')).toHaveText('Takumi Oshiyama');
+  await expect(page.locator('h1')).toHaveText(site.name);
 });
 
 test('links images are optimised', async ({ page }) => {

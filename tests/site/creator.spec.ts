@@ -1,23 +1,35 @@
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
-import { load } from 'js-yaml';
-import { expectNoAxeViolations } from './helpers';
+import { existsSync } from 'node:fs';
+import { contentYaml, expectNoAxeViolations } from './helpers';
 
 const ROUTE = '/en/creator/';
 
-const { videos } = load(readFileSync('content/data/videos.yaml', 'utf8')) as {
-  videos: { id: string; title: string; likes: string; genre: string; url: string }[];
-};
-const { stills } = load(readFileSync('content/pages/en/creator.yaml', 'utf8')) as {
-  stills: { src: string; alt: string }[];
-};
+// Everything these tests expect is read from the content files, so fresh figures, a new video or
+// one still fewer keep them valid.
+const { videos } = contentYaml<{ videos: { id: string; title: string; likes: string; genre: string; url: string }[] }>('data/videos.yaml');
+const { genres, stills } = contentYaml<{ genres: { name: string }[]; stills: { src: string; alt: string }[] }>('pages/en/creator.yaml');
+const { asOf, overview } = contentYaml<{ asOf: string; overview: Record<string, unknown> }>('data/creator-stats.yaml');
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const asOfLabel = `As of ${MONTHS[Number(asOf.split('-')[1]) - 1]} ${asOf.split('-')[0]}`;
+const filled = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim());
+/** The figures the page should show: the four it reads, less any left empty. */
+const figures = [
+  { label: 'Followers', value: filled(overview.followers) },
+  { label: 'Likes', value: filled(overview.likes) },
+  { label: 'Videos', value: filled(overview.videosCount) },
+  { label: 'Format', value: filled(overview.formatLength) },
+].filter((f) => f.value !== '');
+const videosOf = (genre: string) => videos.filter((v) => v.genre === genre);
 
 test('figures carry their date and come from the data file', async ({ page }) => {
   await page.goto(ROUTE);
-  const figures = page.locator('[data-figures]');
-  await expect(figures).toContainText('66.9K');
-  await expect(figures).toContainText('1.9M');
-  await expect(figures).toContainText('As of April 2026');
+  const figuresRow = page.locator('[data-figures]');
+  await expect(figuresRow.locator('dt')).toHaveText(figures.map((f) => f.label));
+  await expect(figuresRow.locator('dd')).toHaveText(figures.map((f) => f.value));
+  await expect(figuresRow).toContainText(asOfLabel);
+  await expect(figuresRow).not.toContainText('null');
+  await expect(figuresRow).not.toContainText('undefined');
 });
 
 test('no figure in running text', async ({ page }) => {
@@ -25,22 +37,21 @@ test('no figure in running text', async ({ page }) => {
   const intro = page.locator('[data-intro]');
   await expect(intro).toHaveCount(1);
   const text = await intro.innerText();
-  expect(text).not.toContain('66.9K');
-  expect(text).not.toContain('1.9M');
+  for (const f of figures.filter((f) => f.label === 'Followers' || f.label === 'Likes')) expect(text).not.toContain(f.value);
 });
 
-test('videos are grouped under the three genres', async ({ page }) => {
+test('videos are grouped under the genres', async ({ page }) => {
   await page.goto(ROUTE);
   const groups = page.locator('[data-genre]');
-  await expect(groups.locator('h3')).toHaveText(['J-Music', 'Anime', 'Japanese Studies']);
+  await expect(groups.locator('h3')).toHaveText(genres.map((g) => g.name));
   const counts = await groups.evaluateAll((gs) => gs.map((g) => g.querySelectorAll('[data-video]').length));
-  expect(counts).toEqual([5, 2, 3]);
+  expect(counts).toEqual(genres.map((g) => videosOf(g.name).length));
 });
 
 test('every video card links to its TikTok address in a new tab', async ({ page }) => {
   await page.goto(ROUTE);
   const links = page.locator('[data-video] a');
-  await expect(links).toHaveCount(10);
+  await expect(links).toHaveCount(genres.reduce((n, g) => n + videosOf(g.name).length, 0));
   for (const a of await links.all()) {
     await expect(a).toHaveAttribute('href', /^https:\/\/www\.tiktok\.com\/@takumyi\/video\/\d+$/);
     await expect(a).toHaveAttribute('target', '_blank');
@@ -50,7 +61,7 @@ test('every video card links to its TikTok address in a new tab', async ({ page 
 
 test('a video without a thumbnail is a text card', async ({ page }) => {
   await page.goto(ROUTE);
-  for (const v of videos) {
+  for (const v of genres.flatMap((g) => videosOf(g.name))) {
     const card = page.locator(`[data-video="${v.id}"]`);
     await expect(card, v.id).toHaveCount(1);
     await expect(card.locator('img'), v.id).toHaveCount(existsSync(`src/assets/images/videos/${v.id}.jpg`) ? 1 : 0);
@@ -70,10 +81,10 @@ test('nothing is fetched from TikTok', async ({ page }) => {
   expect(await page.locator('link[rel="preconnect"], link[rel="dns-prefetch"], iframe').count()).toBe(0);
 });
 
-test('18 production stills, lazy, with alt text', async ({ page }) => {
+test('every production still, lazy, with alt text', async ({ page }) => {
   await page.goto(ROUTE);
   const imgs = page.locator('[data-stills] img');
-  await expect(imgs).toHaveCount(18);
+  await expect(imgs).toHaveCount(stills.length);
   expect(await imgs.evaluateAll((els) => els.map((el) => el.getAttribute('alt')))).toEqual(stills.map((s) => s.alt));
   for (const img of await imgs.all()) await expect(img).toHaveAttribute('loading', 'lazy');
 });

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ALWAYS, allSlugs, htmlFiles, publishedSlugs } from './helpers';
+import { ALWAYS, allSlugs, draftsBuildSlugs, htmlFiles, publishedSlugs } from './helpers';
 
 /** Every HTML, CSS, XML and JSON file under `dir`, read as one string. */
 function emittedText(dir: string): string {
@@ -43,8 +43,10 @@ test('no owner note and no comment in any public page', () => {
   }
 });
 
-test('the drafts build cleans all eleven case studies', () => {
-  for (const slug of allSlugs()) {
+test('the drafts build cleans every case study it shows, and builds no placeholder', () => {
+  for (const slug of allSlugs())
+    expect(existsSync(`dist-drafts/en/work/${slug}/index.html`), slug).toBe(draftsBuildSlugs().includes(slug));
+  for (const slug of draftsBuildSlugs()) {
     const html = readFileSync(`dist-drafts/en/work/${slug}/index.html`, 'utf8');
     expect(html, slug).not.toContain('TODO');
     for (const mark of NOTE_MARKS) expect(html, `${slug}: ${mark}`).not.toContain(mark);

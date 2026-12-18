@@ -8,22 +8,39 @@ export const ALWAYS = ['/en/', '/en/creator/', '/en/about/', '/en/contact/', '/e
 
 const WORK_DIR = path.resolve('content/work/en');
 
-function slugs(onlyPublished: boolean): string[] {
+/** A YAML file under content/, read the way the site reads it. */
+export function contentYaml<T = any>(file: string): T {
+  return load(fs.readFileSync(path.resolve('content', file), 'utf8')) as T;
+}
+
+/** A case study's frontmatter, read straight from its file. */
+export function frontmatter(slug: string): Record<string, any> {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(path.join(WORK_DIR, `${slug}.md`), 'utf8'));
+  return (load(match?.[1] ?? '') as Record<string, any> | null) ?? {};
+}
+
+function slugs(statuses: string[] | null): string[] {
   if (!fs.existsSync(WORK_DIR)) return [];
   return fs
     .readdirSync(WORK_DIR)
     .filter((f) => f.endsWith('.md'))
     .sort()
-    .filter((f) => {
-      if (!onlyPublished) return true;
-      const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(path.join(WORK_DIR, f), 'utf8'));
-      return (load(match?.[1] ?? '') as { status?: string } | null)?.status === 'published';
-    })
-    .map((f) => f.replace(/\.md$/, ''));
+    .map((f) => f.replace(/\.md$/, ''))
+    .filter((slug) => !statuses || statuses.includes(frontmatter(slug).status));
 }
 
-export const publishedSlugs = (): string[] => slugs(true);
-export const allSlugs = (): string[] => slugs(false);
+export const publishedSlugs = (): string[] => slugs(['published']);
+/** The case studies the drafts build shows: drafts and published ones, not placeholders. */
+export const draftsBuildSlugs = (): string[] => slugs(['draft', 'published']);
+export const allSlugs = (): string[] => slugs(null);
+
+/** How many photographs a case study has under src/assets/images/work/<slug>/ (slots 1 to 3, any image type). */
+export function photoCount(slug: string): number {
+  const dir = path.resolve('src/assets/images/work', slug);
+  if (!fs.existsSync(dir)) return 0;
+  const names = fs.readdirSync(dir).map((f) => f.toLowerCase());
+  return [1, 2, 3].filter((n) => names.some((f) => new RegExp(`^${n}\\.(jpe?g|png|webp|avif)$`).test(f))).length;
+}
 
 /** Every .html file under `dir`. */
 export function htmlFiles(dir: string): string[] {

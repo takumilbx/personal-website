@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ALWAYS, allSlugs, expectNoAxeViolations, htmlFiles, publishedSlugs } from './helpers';
+import { ALWAYS, allSlugs, draftsBuildSlugs, expectNoAxeViolations, htmlFiles, publishedSlugs } from './helpers';
 
 // The whole-site sweep: one check on every route, the way a visitor could meet it.
 const PUBLIC = 'http://localhost:4321';
@@ -12,7 +12,7 @@ const ROUTES: { name: string; url: string }[] = [
   { name: '404', url: `${PUBLIC}/en/nope/` },
   { name: 'drafts /en/', url: `${DRAFTS}/en/` },
   { name: 'drafts /en/work/', url: `${DRAFTS}/en/work/` },
-  ...allSlugs().map((s) => ({ name: `drafts /en/work/${s}/`, url: `${DRAFTS}/en/work/${s}/` })),
+  ...draftsBuildSlugs().map((s) => ({ name: `drafts /en/work/${s}/`, url: `${DRAFTS}/en/work/${s}/` })),
 ];
 
 // ---- search files -------------------------------------------------------------------------------
