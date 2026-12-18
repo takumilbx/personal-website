@@ -22,10 +22,10 @@ content/
 
 | File | Used by | What it holds |
 |---|---|---|
-| `site.yaml` | every page | `name`; `nav` (the navigation); `social` (TikTok, Instagram, LinkedIn); `contact.email`; `latestVideo` |
-| `pages/en/home.yaml` | Home, Links | `title`, `description`, `name`, the identity `lines`, `hero` (images and alt text), the `doors` lines |
-| `pages/en/about.yaml` | About | the `opening` paragraph and the three "งาน 仕事 Work" items |
-| `pages/en/creator.yaml` | Creator | the `intro` paragraph, the three `genres` with descriptions, and the 18 production `stills` |
+| `site.yaml` | every page | `name`; `nav` (the navigation); `social` (TikTok, Instagram, LinkedIn; any other link you add shows on Links after these); `contact.email` and `contact.intro` (the Contact paragraph); `latestVideo`; `notFound.line` (the 404 page's line); `descriptions` (the search-result line of Contact, Links, 404 and Work) |
+| `pages/en/home.yaml` | Home, Links | `title`, `description`, the identity `lines`, `hero` (images and alt text), the `doors` lines |
+| `pages/en/about.yaml` | About | the `description` (search-result line), the `opening` paragraph and the three "งาน 仕事 Work" items |
+| `pages/en/creator.yaml` | Creator | the `description` (search-result line), the `intro` paragraph, the three `genres` with descriptions, and the 18 production `stills` |
 | `data/videos.yaml` | Creator | the selected videos, grouped by `genre` |
 | `data/collabs.yaml` | Creator | collaborations |
 | `data/creator-stats.yaml` | Creator | the figures and their `asOf` date |
@@ -53,11 +53,13 @@ While no case study is `published`, there is no Work page, no Work link, no Work
 - HTML comments such as `<!-- TODO owner: ... -->` are removed from the page. They never show, so you can leave them while you work.
 - A heading with nothing under it is left out. "What I would do differently" stays hidden until you write it.
 - In the Related list, write each item as the slug in backticks, for example ``- `hin-lad-nai`: why it relates``. A published slug becomes a link titled with that case study's title. An item that points at an unpublished one is left out, and an empty list disappears with its heading.
-- The file name and the `slug:` line must be the same word (`hin-lad-nai.md` has `slug: hin-lad-nai`).
+- The file name and the `slug:` line must be the same word (`hin-lad-nai.md` has `slug: hin-lad-nai`). If they differ, the build stops with a message naming the file.
+- A note left open, a `<!--` with no `-->` after it, stops the build with a message naming the file and line, if the build shows that case study.
+- Two hyphens typed as `--` stay two hyphens; the site never turns them into a dash.
 
 ## How to add things
 
-- **A case study:** copy `_templates/case-study.md` to `work/en/<slug>.md`. Keep the six sections. Fill the frontmatter, then set `status: published` when you are ready.
+- **A case study:** copy `_templates/case-study.md` to `work/en/<slug>.md`. Keep the six sections. Fill the frontmatter, then set `status: published` when you are ready. `_templates/page.md` and `_templates/post.md` are for pages and posts the site does not build yet.
 - **A case study's pictures:** save up to three as `src/assets/images/work/<slug>/1.jpg`, `2.jpg` and `3.jpg` (PNG, WebP and AVIF work too, as `1.png` and so on). Each is optional. `1` is also the cover on the Work index. Without pictures the page shows text only. The `cover:` line in the frontmatter is not used. A folder under `work/` whose name is not a case study's slug stops the build with a message naming it.
 - **A video thumbnail:** save it as `src/assets/images/videos/<video id>.jpg` (or `.png`, `.webp`, `.avif`), where the id is the video's `id` in `data/videos.yaml` (the number at the end of its TikTok address). It is optional: a video without one shows as a text card on the Creator page. A picture in `videos/` whose name is no video's id stops the build with a message naming it.
 - **A timeline event:** add an entry to `data/timeline.yaml`, anywhere in the list: the About page sorts the timeline newest first. The date is `"YYYY"` or `"YYYY-MM"` (a full `"YYYY-MM-DD"` also works and shows its year); an entry with any other date is skipped. An entry links to a case study only when `link:` is that case study's slug and it is published, or a full web address. Leave `link: ""` for none.

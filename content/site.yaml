@@ -10,4 +10,13 @@ social:
   - { label: "LinkedIn", href: "https://linkedin.com/in/takumioshiyama" }
 contact:
   email: ""          # owner decision: leave empty until he says yes
+  intro: "Research collaboration, speaking, or brand work. The quickest route is a direct message on Instagram or TikTok, or a note on LinkedIn."   # default
 latestVideo: ""      # a TikTok video address; empty hides the button on /links
+notFound:
+  line: "This page does not exist."   # default
+# The line search engines and link previews show for pages that have no YAML file of their own.
+descriptions:
+  contact: "Research collaboration, speaking, or brand work: how to reach Takumi Oshiyama."   # default
+  links: "Links for the @takumyi bio."   # default
+  notFound: "This page does not exist."   # default
+  work: "Case studies from policy, research, EdTech, learning design, and interpreting work between Thailand and Japan."   # default

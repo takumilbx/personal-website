@@ -19,6 +19,17 @@ export function isVisible(status: Status, drafts: boolean): boolean {
   return status === 'published' || (drafts && status === 'draft');
 }
 
+/**
+ * The build-stopping message when a case study's file name and its `slug:` line differ, or null.
+ * Links between case studies use the file name and the page address uses the slug, so they must agree.
+ */
+export function slugMismatch(file: string, slug: string): string | null {
+  const name = file.split(/[\\/]/).at(-1)!.replace(/\.md$/, '');
+  return name === slug
+    ? null
+    : `${file}: the slug: line says "${slug}", but it must be the file name without ".md", "${name}". Change one of them so they match.`;
+}
+
 /** Featured first, then newest period start. Returns a new array. */
 export function sortWork<T extends { data: { featured: boolean; period: { start: string } } }>(entries: T[]): T[] {
   return [...entries].sort((a, b) => {

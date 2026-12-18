@@ -308,6 +308,8 @@ Phase 3:
 
 ## 13. Open items
 
+Superseded on 2026-12-18. The open decisions are now in [`docs/checklist.md`](checklist.md). The list below is the September list, kept as a record; several of its items are done or no longer apply.
+
 1. Home page assets: portrait cutout, background photo, 16 to 21 media items, nine project images, favicon and social image (specs in `docs/landing-page-brief.md`, section 8).
 2. Home page copy: confirm or replace the defaults marked in `content/pages/en/home.yaml` (marquee text, title, nav labels, footer lines, About paragraph, What I do items, project categories).
 3. Case studies: answer the confidentiality check for Edsy and the 2025 Bangkok work, and fill the TODO comments in each draft.

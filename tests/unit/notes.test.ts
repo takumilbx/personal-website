@@ -70,3 +70,9 @@ test('unclosedNoteMessage names the file and the line and says what to do', () =
   );
   expect(unclosedNoteMessage('content/work/en/foo.md', 'x')).toBeNull();
 });
+
+test('a typed "--" stays two hyphens, never an em-dash', async () => {
+  const html = await render('Bangkok -- Tokyo.\n');
+  expect(html).not.toContain('—');
+  expect(html).toContain('Bangkok -- Tokyo.');
+});

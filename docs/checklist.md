@@ -10,14 +10,17 @@ Blocks: the whole Work section. Until one is published there is no Work page, no
 
 - [ ] Answer the confidentiality questions for the Edsy work (`content/work/en/edsy-japan-market-entry.md`) and the 2025 Bangkok work (`content/work/en/bma-act-public-feedback.md` and `content/work/en/bma-teacher-student-ratio-map.md`): what may be public.
 - [ ] In each case study you want public, answer or delete the `<!-- TODO owner: ... -->` notes, then change `status: draft` to `status: published` in the top block of the file.
+- [ ] The photographs of the draft case studies (`src/assets/images/work/`) are no longer in the built site, but the repository is public, so anyone can still see them there. Should they stay in the repository before the confidentiality questions above are answered?
+- [ ] The About page and its timeline already mention the Edsy work and the 2025 Bangkok work (`content/pages/en/about.yaml` and `content/data/timeline.yaml`). Are those lines cleared to be public?
 
 ## 2. The lines the builder wrote (marked `default`)
 
 Blocks: nothing, but they are the builder's words, not yours.
 
 - [ ] `content/pages/en/home.yaml`: the four identity lines under `lines:`, and the Work door line under `doors:`. The Creator and About door lines are your own sentences.
-- [ ] The contact paragraph: the sentence in `src/pages/en/contact.astro` that begins "Research collaboration, speaking, or brand work."
-- [ ] The 404 line: "This page does not exist." in `src/pages/404.astro`.
+- [ ] The contact paragraph: `intro:` under `contact:` in `content/site.yaml`, the sentence that begins "Research collaboration, speaking, or brand work."
+- [ ] The 404 line: `line:` under `notFound:` in `content/site.yaml`, "This page does not exist."
+- [ ] The search-result lines (what Google and link previews show under a page's title): `description:` in `content/pages/en/about.yaml` and `content/pages/en/creator.yaml`, and the four lines under `descriptions:` in `content/site.yaml` (Contact, Links, the 404 page and Work).
 
 ## 3. A public email address, yes or no
 
@@ -37,6 +40,7 @@ Blocks: pictures on the Creator page. Without them each video shows as a text ca
 Blocks: the figures row on Creator. The current ones are from April 2026.
 
 - [ ] Export TikTok analytics, then update `content/data/creator-stats.yaml`: under `overview:`, the four keys the page reads, `followers`, `likes`, `videosCount` and `formatLength`; and `asOf:`, the month you read them, written `"YYYY-MM"` (for example `"2026-12"`). The look-alike keys (`followersCount`, `likesCount`, everything under `platforms:`) are not read, so changing them changes nothing on the page. Leave a figure empty rather than estimate it: the page then leaves that figure out. An `asOf` in any other shape stops the build with a message saying so.
+- [ ] The like count on each video card in `content/data/videos.yaml` is shown without a date. When were those counts read? Tell the assistant the month, so the page can say it, or say they can stay undated.
 
 ## 6. Domain, hosting, analytics, YouTube and X
 

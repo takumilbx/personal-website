@@ -6,8 +6,10 @@ export interface Site {
   name: string;
   nav: NavItem[];
   social: Link[];
-  contact: { email: string };
+  contact: { email: string; intro: string };
   latestVideo: string;
+  notFound: { line: string };
+  descriptions: { contact: string; links: string; notFound: string; work: string };
 }
 
 export function loadSite(): Site {

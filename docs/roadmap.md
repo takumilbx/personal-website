@@ -15,7 +15,7 @@ Status: 2026-12-18. The rebuild is finished and tested. This file says what chan
 
 ## Measured
 
-The tests enforce these on every run (390 by 844 phone, device scale 2): Home transfers at most 500 KB and Links at most 150 KB. Every built page has zero axe-core accessibility violations. No page scrolls sideways at 390 px. Lighthouse has not been run on the rebuilt site; the target from the design is 90 or above for mobile performance on Home and Links, to be checked by hand.
+The tests enforce these on every run (390 by 844 phone, device scale 2): Home transfers at most 500 KB and Links at most 150 KB. Every built page has zero axe-core accessibility violations. No page scrolls sideways at 390 px. Lighthouse was run on 18 December 2026, mobile, on the built site: performance 100 on Home, Links, Creator and About (the design's target is 90 or above).
 
 ## What remains
 

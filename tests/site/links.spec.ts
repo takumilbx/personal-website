@@ -26,6 +26,20 @@ test('no header and no footer', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText(site.name);
 });
 
+test('the avatar and the name are fully visible in the first frame', async ({ page }) => {
+  // Nothing on Links sits in a header, so these two must not wait for the fade-up.
+  await page.goto('/en/links/', { waitUntil: 'commit' });
+  await page.locator('h1').waitFor({ state: 'attached' });
+  const opacities = await page.locator('main img, main h1').evaluateAll((els) =>
+    els.map((el) => {
+      let opacity = 1;
+      for (let n: Element | null = el; n; n = n.parentElement) opacity *= Number(getComputedStyle(n).opacity);
+      return opacity;
+    }),
+  );
+  expect(opacities).toEqual([1, 1]);
+});
+
 test('links images are optimised', async ({ page }) => {
   const types: string[] = [];
   page.on('response', (r) => {

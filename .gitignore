@@ -6,7 +6,7 @@ __pycache__/
 .impeccable/config.local.json
 .claude/settings.local.json
 
-# Node and build output, for when the site is scaffolded
+# Node and build output
 node_modules/
 dist/
 .astro/

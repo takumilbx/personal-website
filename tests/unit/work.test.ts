@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { isVisible, periodLabel, showDrafts, sortWork, typeLabel, workLinks } from '../../src/lib/work';
+import { isVisible, periodLabel, showDrafts, slugMismatch, sortWork, typeLabel, workLinks } from '../../src/lib/work';
 
 let dir: string;
 beforeEach(() => {
@@ -38,8 +38,17 @@ test('workLinks lists only visible case studies', () => {
   expect(Object.keys(workLinks(dir, true, '')).sort()).toEqual(['d', 'p']);
 });
 
-test('the deploy workflow never shows drafts', () => {
-  expect(readFileSync('.github/workflows/deploy.yml', 'utf8')).not.toContain('SHOW_DRAFTS');
+test('no workflow sets SHOW_DRAFTS', () => {
+  const files = readdirSync('.github/workflows').filter((f) => /\.ya?ml$/.test(f));
+  expect(files.length).toBeGreaterThan(0);
+  for (const f of files) expect(readFileSync(join('.github/workflows', f), 'utf8'), f).not.toContain('SHOW_DRAFTS');
+});
+
+test('slugMismatch names the file when its name and slug differ', () => {
+  expect(slugMismatch('content/work/en/hin-lad-nai.md', 'hin-lad-nai')).toBeNull();
+  expect(slugMismatch('content/work/en/hin-lad-nai.md', 'hin-lad-nai-camp')).toBe(
+    'content/work/en/hin-lad-nai.md: the slug: line says "hin-lad-nai-camp", but it must be the file name without ".md", "hin-lad-nai". Change one of them so they match.',
+  );
 });
 
 test('typeLabel', () => {

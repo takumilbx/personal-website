@@ -10,9 +10,9 @@ import { showDrafts, workLinks } from './src/lib/work.ts';
 
 const base = (process.env.SITE_BASE || '').replace(/\/+$/, '');
 
-// SITE_URL and SITE_BASE come from the deploy environment. GitHub Pages serves this repository at
-// https://takumilbx.github.io/personal-website/, so its workflow sets SITE_BASE=/personal-website.
-// A custom domain later sets SITE_URL to that domain and leaves SITE_BASE unset.
+// SITE_URL and SITE_BASE are set by the build:base script in package.json, not by the workflow.
+// GitHub Pages serves this repository at https://takumilbx.github.io/personal-website/, so that
+// script sets both. A custom domain later sets SITE_URL to the domain and drops SITE_BASE.
 export default defineConfig({
   site: process.env.SITE_URL || 'http://localhost:4321',
   base: process.env.SITE_BASE || '/',
@@ -22,6 +22,8 @@ export default defineConfig({
   // photographs of case studies this build does not show (see src/lib/).
   integrations: [sitemap({ filter: (page) => new URL(page).pathname !== `${base}/` }), imageFolders(), pruneAssets()],
   markdown: {
+    // No code colours or monospace face: the site has one palette and one typeface.
+    syntaxHighlight: false,
     processor: unified(markdownPipeline(workLinks('content/work/en', showDrafts(process.env), base))),
   },
   vite: { plugins: [tailwindcss()] },

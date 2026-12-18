@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import Page from '../../../layouts/Page.astro';
 import { optionalImage } from '../../../lib/images';
+import { loadSite } from '../../../lib/site';
 import { visibleWork } from '../../../lib/work-entries';
 import { periodLabel, typeLabel } from '../../../lib/work';
 import { withBase } from '../../../lib/url';
@@ -11,15 +12,16 @@ export async function getStaticPaths() {
   return (await visibleWork()).length > 0 ? [{ params: { index: undefined } }] : [];
 }
 
+const { descriptions } = loadSite();
 const entries = (await visibleWork()).map((e) => ({
   href: withBase(`/en/work/${e.data.slug}/`),
-  meta: [typeLabel(e.data.type), e.data.org, periodLabel(e.data.period)],
+  meta: [typeLabel(e.data.type), e.data.org, periodLabel(e.data.period)].filter((m) => m.trim() !== ''),
   title: e.data.title,
   number: e.data.headlineNumber,
   cover: optionalImage(`work/${e.data.slug}/1`),
 }));
 ---
-<Page title="Work" description="Case studies from policy, research, EdTech, learning design, and interpreting work between Thailand and Japan.">
+<Page title="Work" description={descriptions.work}>
   <ul>
     {entries.map((e) => (
       <li class="rule py-8 last:border-b last:border-b-rule sm:grid sm:grid-cols-[1fr_13rem] sm:gap-10 sm:py-10">

@@ -16,6 +16,9 @@ const home = readYaml<Home>('pages/en/home.yaml');
 const site = loadSite();
 const nav = navItems(site, (await visibleWork()).length > 0);
 const page = (key: string) => nav.filter((n) => n.key === key).map((n) => ({ label: n.label, href: withBase(n.href), external: false }));
+// The first two identity lines from Home, joined; one line shows alone, none shows nothing.
+const identity = (home.lines ?? []).slice(0, 2).map((l) => l.trim()).filter(Boolean).join(' · ');
+
 const PLACED = ['TikTok', 'Instagram', 'LinkedIn'];
 const social = (label: string) => site.social.filter((s) => s.label === label).map((s) => ({ ...s, external: true }));
 // Any other social link (YouTube, X, ...) follows the named ones, in the order site.yaml gives.
@@ -32,7 +35,7 @@ const buttons = [
   ...page('contact'),
 ];
 ---
-<Page title="Links" description="Links for the @takumyi bio." frame={false} heading={false} fade={false}>
+<Page title="Links" description={site.descriptions.links} frame={false} heading={false} fade={false}>
   {/* Nothing here is in a header, so the avatar and name must paint in the first frame; only the rest fades up. */}
   <div class="mx-auto flex w-full max-w-sm flex-col items-center text-center">
     {/* The portrait is a half-length cutout; the circle shows it enlarged so the face fills it. */}
@@ -48,7 +51,7 @@ const buttons = [
       />
     </div>
     <h1 class="mt-5 text-[1.75rem] leading-[1.15] font-medium tracking-[-0.02em]">{site.name}</h1>
-    <p class="fade-up mt-2 text-[15px] text-muted">{home.lines[0]} · {home.lines[1]}</p>
+    {identity && <p class="fade-up mt-2 text-[15px] text-muted">{identity}</p>}
     <ul class="fade-up mt-10 flex w-full flex-col gap-3">
       {buttons.map((b) => (
         <li>
