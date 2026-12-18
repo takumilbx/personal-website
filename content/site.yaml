@@ -1,0 +1,13 @@
+name: "Takumi Oshiyama"
+nav:
+  - { key: work, label: "Work", href: "/en/work/" }
+  - { key: creator, label: "Creator", href: "/en/creator/" }
+  - { key: about, label: "About", href: "/en/about/" }
+  - { key: contact, label: "Contact", href: "/en/contact/" }
+social:
+  - { label: "TikTok", href: "https://www.tiktok.com/@takumyi" }
+  - { label: "Instagram", href: "https://www.instagram.com/takumyi" }
+  - { label: "LinkedIn", href: "https://linkedin.com/in/takumioshiyama" }
+contact:
+  email: ""          # owner decision: leave empty until he says yes
+latestVideo: ""      # a TikTok video address; empty hides the button on /links

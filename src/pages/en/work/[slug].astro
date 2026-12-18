@@ -1,10 +1,11 @@
 ---
 import Page from '../../../layouts/Page.astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { visibleWork } from '../../../lib/work-entries';
 import { withBase } from '../../../lib/url';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('work', (e) => e.data.status !== 'placeholder');
+  const entries = await visibleWork();
   return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
 }
 
@@ -17,7 +18,6 @@ const d = entry.data;
   <p class="mt-2 text-sm text-cream/80">{d.org}. {d.role}.</p>
   {d.headlineNumber && <p class="mt-6 font-light leading-none tracking-[-0.03em] text-cream/90" style="font-size: clamp(3rem, 9vw, 120px)">{d.headlineNumber}</p>}
   <p class="mt-8 text-lg font-light leading-relaxed">{d.summary}</p>
-  {d.status === 'draft' && <p class="mt-4 text-xs uppercase tracking-widest text-cream/40">draft, awaiting the owner's review</p>}
   <div class="prose-dark mt-6">
     <Content />
   </div>

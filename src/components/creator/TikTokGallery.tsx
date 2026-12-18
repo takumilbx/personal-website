@@ -221,7 +221,7 @@ export default function TikTokGallery({ videos }: Props) {
 
                       {/* Likes Badge */}
                       <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-1 rounded bg-black/75 px-2 py-0.5 font-mono text-[11px] tracking-wider text-cream/90 backdrop-blur-sm">
-                        <span className="text-[#c8a06a]">♥</span> {video.likes}
+                        <span className="text-[#c8a06a]">♥</span>{` ${video.likes}`}
                       </div>
 
                       {/* Play overlay prompt */}

@@ -2,11 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import { mapHomeUrls, readYaml, type HomeContent } from '../../lib/content';
 import { withBase } from '../../lib/url';
+import { loadSite, navItems } from '../../lib/site';
+import { visibleWork } from '../../lib/work-entries';
 const home = mapHomeUrls(readYaml<HomeContent>('pages/en/home.yaml'), withBase);
+const hasWork = navItems(loadSite(), (await visibleWork()).length > 0).some((n) => n.key === 'work');
 const buttons = [
   { label: 'Latest video', href: home.social[0].href },
   { label: '@takumyi', href: withBase('/en/creator/') },
-  { label: 'Work', href: withBase('/en/work/') },
+  ...(hasWork ? [{ label: 'Work', href: withBase('/en/work/') }] : []),
   ...home.social.slice(1),
   { label: 'Contact', href: withBase('/en/contact/') },
 ];

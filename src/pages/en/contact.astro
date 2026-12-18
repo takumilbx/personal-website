@@ -8,5 +8,5 @@ const home = readYaml<HomeContent>('pages/en/home.yaml');
   <ul class="mt-8 flex flex-col gap-3 text-base">
     {home.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="underline underline-offset-4 hover:opacity-60">{s.label}</a></li>)}
   </ul>
-  <!-- TODO owner: add the public email address and a form once confirmed (site-structure.md, open item 8). -->
+  {/* TODO owner: add the public email address and a form once confirmed (site-structure.md, open item 8). */}
 </Page>

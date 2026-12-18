@@ -1,7 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
+import rehypeClean from './src/lib/rehype-clean.ts';
+import { showDrafts, workLinks } from './src/lib/work.ts';
+
+const base = (process.env.SITE_BASE || '').replace(/\/+$/, '');
 
 // SITE_URL and SITE_BASE come from the deploy environment. GitHub Pages serves this repository at
 // https://takumilbx.github.io/personal-website/, so its workflow sets SITE_BASE=/personal-website.
@@ -10,6 +15,9 @@ export default defineConfig({
   site: process.env.SITE_URL || undefined,
   base: process.env.SITE_BASE || '/',
   output: 'static',
+  markdown: {
+    processor: unified({ rehypePlugins: [[rehypeClean, { links: workLinks('content/work/en', showDrafts(process.env), base) }]] }),
+  },
   integrations: [react()],
   vite: { plugins: [tailwindcss()] },
   i18n: {

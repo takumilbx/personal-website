@@ -8,27 +8,29 @@ import Projects from '../../components/home/Projects';
 import ClosingFooter from '../../components/home/ClosingFooter.astro';
 import { mapHomeUrls, readYaml, type HomeContent } from '../../lib/content';
 import { withBase } from '../../lib/url';
-import { getCollection } from 'astro:content';
+import { loadSite, navItems } from '../../lib/site';
+import { visibleWork } from '../../lib/work-entries';
 
 const home = mapHomeUrls(readYaml<HomeContent>('pages/en/home.yaml'), withBase);
-const work = await getCollection('work');
-const projects = home.projects.items.map((item) => {
+const work = await visibleWork();
+const projects = home.projects.items.flatMap((item) => {
   const entry = work.find((e) => e.data.slug === item.slug);
-  if (!entry) throw new Error(`home.yaml lists project "${item.slug}" but content/work/en/ has no such case study`);
-  return {
+  if (!entry) return [];
+  return [{
     slug: item.slug,
     category: item.category,
     title: entry.data.title,
     href: withBase(`/en/work/${item.slug}/`),
     images: item.images,
-  };
+  }];
 });
+const nav = navItems(loadSite(), work.length > 0).map((n) => ({ ...n, href: withBase(n.href) }));
 ---
 <Base title={home.title} description={home.description}>
-  <Hero data={home} homeHref={withBase('/en/')} />
+  <Hero data={home} nav={nav} homeHref={withBase('/en/')} />
   <MediaMarquee client:visible items={home.media} />
   <About client:visible heading={home.about.heading} paragraph={home.about.paragraph} cta={home.about.cta} />
   <Services client:visible heading={home.services.heading} items={home.services.items} />
-  <Projects client:visible heading={home.projects.heading} buttonLabel={home.projects.buttonLabel} items={projects} />
+  {projects.length > 0 && <Projects client:visible heading={home.projects.heading} buttonLabel={home.projects.buttonLabel} items={projects} />}
   <ClosingFooter text={home.closing} social={home.social} />
 </Base>

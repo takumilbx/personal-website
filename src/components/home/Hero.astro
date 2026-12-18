@@ -1,10 +1,10 @@
 ---
 import HeroChrome from './HeroChrome';
 import Magnet from '../ui/Magnet';
-import type { HomeContent } from '../../lib/content';
+import type { HomeContent, Link } from '../../lib/content';
 
-interface Props { data: HomeContent; homeHref: string }
-const { data, homeHref } = Astro.props;
+interface Props { data: HomeContent; nav: Link[]; homeHref: string }
+const { data, nav, homeHref } = Astro.props;
 const nbsp = ' ';
 ---
 <section class="relative h-[100dvh] w-full overflow-hidden bg-ink" aria-labelledby="hero-name">
@@ -51,7 +51,7 @@ const nbsp = ' ';
     homeHref={homeHref}
     brand={data.brand}
     year={data.year}
-    nav={data.nav}
+    nav={nav}
     social={data.social}
     navLabel={data.drawer.navLabel}
     socialLabel={data.drawer.socialLabel}

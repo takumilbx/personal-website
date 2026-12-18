@@ -24,16 +24,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run build
-        env:
-          SITE_URL: https://takumilbx.github.io
-          SITE_BASE: /personal-website
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:site
       - uses: actions/configure-pages@v5
         with:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: dist-base
 
   deploy:
     needs: build
