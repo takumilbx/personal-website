@@ -34,6 +34,11 @@ export function htmlFiles(dir: string): string[] {
 }
 
 export async function expectNoAxeViolations(page: Page): Promise<void> {
+  // Scan what a reader sees: let the entrance fade and the page crossfade finish first.
+  // A cancelled animation rejects its promise; that also counts as finished.
+  await page.waitForFunction(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))).then(() => true),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations, violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`).join('\n')).toEqual([]);
 }

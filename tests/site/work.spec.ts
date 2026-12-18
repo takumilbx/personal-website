@@ -93,8 +93,6 @@ test('no sideways scroll at 320 px', async ({ page }) => {
 test('no axe violations', async ({ page }) => {
   for (const url of [INDEX, caseStudy('bangkok-education-policy-map'), caseStudy('hin-lad-nai')]) {
     await page.goto(url);
-    // Let the entrance fade and the page crossfade finish, so axe sees the colours a reader sees.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     await expectNoAxeViolations(page);
   }
 });
