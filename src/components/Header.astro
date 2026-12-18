@@ -1,0 +1,32 @@
+---
+import { loadSite, navItems } from '../lib/site';
+import { withBase } from '../lib/url';
+import { visibleWork } from '../lib/work-entries';
+
+const site = loadSite();
+const nav = navItems(site, (await visibleWork()).length > 0);
+const here = Astro.url.pathname;
+---
+<header class="mx-auto w-full max-w-6xl px-6 pt-6 sm:px-10 sm:pt-9">
+  <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
+    <a href={withBase('/en/')} class="py-1 text-[17px] font-medium tracking-[-0.01em]">{site.name}</a>
+    <nav aria-label="Site">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 sm:gap-x-8">
+        {nav.map((item) => {
+          const href = withBase(item.href);
+          // The page itself is the current page; a deeper page under it is in the current section.
+          const current = here === href ? 'page' : here.startsWith(href) ? 'true' : undefined;
+          return (
+            <li>
+              <a
+                href={href}
+                aria-current={current}
+                class:list={['inline-block py-1 text-[15px]', current ? 'text-cream' : 'text-muted']}
+              >{item.label}</a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>

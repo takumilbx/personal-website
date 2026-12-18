@@ -1,0 +1,22 @@
+---
+import { withBase } from '../lib/url';
+
+// The bare root sends visitors to the default locale at once. GitHub Pages has no server redirects.
+const target = withBase('/en/');
+const canonical = new URL(target, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Takumi Oshiyama</title>
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="dark" />
+    <style is:inline>html { background: #0C0C0C; color: #efeee9; font-family: system-ui, sans-serif; } h1 { font-size: 1rem; font-weight: 400; }</style>
+  </head>
+  <body>
+    <main><h1><a href={target} style="color: inherit">Takumi Oshiyama</a></h1></main>
+  </body>
+</html>

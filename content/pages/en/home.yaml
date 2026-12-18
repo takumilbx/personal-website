@@ -1,0 +1,15 @@
+title: "Takumi Oshiyama"
+description: "Takumi Oshiyama: education researcher working between Thailand and Japan, and the creator behind @takumyi."
+lines:                                   # default: the September footer lines
+  - "Education researcher"
+  - "Creator behind @takumyi"
+  - "Between Bangkok and Tokyo"
+  - "Master's student, The University of Tokyo"
+hero:
+  background: "home/hero-background.jpg"
+  portrait: "home/portrait.png"
+  portraitAlt: "Portrait of Takumi Oshiyama"
+doors:
+  - { key: work, line: "Case studies from policy, research and EdTech." }                        # default
+  - { key: creator, line: "I want to make hard facts about Japan accessible to Thai people." }   # his sentence
+  - { key: about, line: "Education is my main focus, and I work on it from many aspects." }      # his sentence

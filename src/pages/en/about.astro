@@ -1,0 +1,91 @@
+---
+import Page from '../../layouts/Page.astro';
+import { readYaml } from '../../lib/content';
+import { loadSite } from '../../lib/site';
+import { timelineRows, type TimelineEntry } from '../../lib/timeline';
+import { visibleWork } from '../../lib/work-entries';
+import { withBase } from '../../lib/url';
+
+interface About {
+  description: string;
+  opening: string;
+  work: { heading: string; items: { name: string; description: string }[] };
+}
+
+const about = readYaml<About>('pages/en/about.yaml');
+const { timeline } = readYaml<{ timeline: TimelineEntry[] }>('data/timeline.yaml');
+const site = loadSite();
+const slugs = new Set((await visibleWork()).map((e) => e.data.slug));
+const rows = timelineRows(timeline, slugs).map((r) => ({
+  ...r,
+  external: !!r.href && r.href.startsWith('http'),
+  href: r.href && !r.href.startsWith('http') ? withBase(r.href) : r.href,
+}));
+
+// The work heading is three words in three scripts; mark each so it is read and typeset correctly.
+const langOf = (word: string): 'th' | 'ja' | undefined =>
+  /[\u0E00-\u0E7F]/.test(word) ? 'th' : /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF]/.test(word) ? 'ja' : undefined;
+const words = about.work.heading.split(' ').map((text) => ({ text, lang: langOf(text) }));
+
+const linkedin = site.social.find((s) => s.label === 'LinkedIn');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: canonical,
+  sameAs: site.social.map((s) => s.href),
+};
+const h2 = 'text-[1.75rem] leading-[1.2] font-medium tracking-[-0.02em] sm:text-[2.25rem]';
+---
+<Page title="About" description={about.description}>
+  <p class="max-w-[34rem] text-[1.25rem] leading-[1.6] sm:text-[1.375rem]">{about.opening}</p>
+
+  <h2 class={`mt-24 mb-8 sm:mt-32 ${h2}`}>
+    {words.map((w, i) => (
+      <>{i > 0 && ' '}{w.lang ? <span lang={w.lang}>{w.text}</span> : <span>{w.text}</span>}</>
+    ))}
+  </h2>
+  <ul>
+    {about.work.items.map((item) => (
+      <li class="rule py-6 last:border-b last:border-b-rule sm:grid sm:grid-cols-[11rem_1fr] sm:gap-8">
+        <h3 class="mb-2 text-[1.125rem] leading-[1.4] font-medium sm:mb-0">{item.name}</h3>
+        <p class="max-w-[34rem] text-muted">{item.description}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2 class={`mt-24 mb-8 sm:mt-32 ${h2}`}>Timeline</h2>
+  <ul>
+    {rows.map((r) => (
+      <li class="rule py-6 last:border-b last:border-b-rule sm:grid sm:grid-cols-[11rem_1fr] sm:gap-8">
+        <p class="label mb-2 sm:mb-0 sm:pt-1">{r.year} · {r.location}</p>
+        <div>
+          <p class="text-[1.125rem] leading-[1.4] font-medium">
+            {r.href
+              ? <a href={r.href} {...(r.external ? { target: '_blank', rel: 'noopener' } : {})} class="underline decoration-muted underline-offset-4">{r.title}</a>
+              : r.title}
+          </p>
+          {r.description && <p class="mt-1 max-w-[34rem] text-muted">{r.description}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="mt-24 sm:mt-32">
+    {linkedin && (
+      <li class="rule">
+        <a href={linkedin.href} target="_blank" rel="noopener" class="flex items-baseline justify-between gap-6 py-5 text-[1.25rem] leading-[1.4] sm:text-[1.375rem]">
+          <span>LinkedIn</span><span aria-hidden="true" class="text-muted">↗</span>
+        </a>
+      </li>
+    )}
+    <li class="rule border-b border-b-rule">
+      <a href={withBase('/en/contact/')} class="flex items-baseline justify-between gap-6 py-5 text-[1.25rem] leading-[1.4] sm:text-[1.375rem]">
+        <span>Contact</span><span aria-hidden="true" class="text-muted">→</span>
+      </a>
+    </li>
+  </ul>
+
+  <script type="application/ld+json" set:html={JSON.stringify(person)} />
+</Page>

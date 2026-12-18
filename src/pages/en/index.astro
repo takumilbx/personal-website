@@ -1,0 +1,83 @@
+---
+import { Picture } from 'astro:assets';
+import Page from '../../layouts/Page.astro';
+import { readYaml } from '../../lib/content';
+import { image } from '../../lib/images';
+import { loadSite, navItems, type NavItem } from '../../lib/site';
+import { withBase } from '../../lib/url';
+import { visibleWork } from '../../lib/work-entries';
+
+interface Home {
+  title: string;
+  description: string;
+  lines: string[];
+  hero: { background: string; portrait: string; portraitAlt: string };
+  doors: { key: NavItem['key']; line: string }[];
+}
+
+const home = readYaml<Home>('pages/en/home.yaml');
+const site = loadSite();
+const nav = navItems(site, (await visibleWork()).length > 0);
+// A door opens only onto a page the navigation has: no Work door while nothing is published.
+const doors = home.doors.flatMap((door) => {
+  const item = nav.find((n) => n.key === door.key);
+  return item ? [{ label: item.label, href: withBase(item.href), line: door.line }] : [];
+});
+const words = site.name.split(' ');
+---
+<Page title={home.title} description={home.description} width="wide" heading={false}>
+  {/* The hero runs edge to edge, so it steps out of the column's side padding and most of its top padding. */}
+  <section class="relative mx-[calc(50%-50vw)] -mt-12 overflow-hidden sm:-mt-24" aria-labelledby="name">
+    <Picture
+      src={image(home.hero.background)}
+      formats={['avif', 'webp']}
+      widths={[800, 1280, 1920, 2560]}
+      sizes="(min-width: 1024px) 100vw, 160vh"
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 h-full w-full object-cover object-[50%_58%]"
+      data-hero-photo
+    />
+    {/* Ink over the photograph, darkest where the text sits, so every line keeps its contrast. */}
+    <div aria-hidden="true" class="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(12_12_12/0.78)_0%,rgb(12_12_12/0.35)_40%,rgb(12_12_12/0.25)_70%,var(--color-ink)_100%)] lg:bg-[linear-gradient(to_right,rgb(12_12_12/0.85)_0%,rgb(12_12_12/0.55)_38%,rgb(12_12_12/0.1)_65%,rgb(12_12_12/0.25)_100%)]"></div>
+    <div aria-hidden="true" class="absolute inset-x-0 bottom-0 hidden h-1/3 bg-[linear-gradient(to_bottom,transparent,var(--color-ink))] lg:block"></div>
+
+    <div class="relative mx-auto flex h-[max(30rem,calc(100svh-7.25rem))] max-w-6xl flex-col px-6 sm:px-10 lg:h-[clamp(24rem,calc(100svh-26.5rem),40rem)] lg:flex-row lg:items-end lg:justify-between">
+      <div class="pt-8 sm:pt-12 lg:pt-0 lg:pb-12">
+        <h1 id="name" class="text-[clamp(3.5rem,17vw,7.5rem)] leading-[0.92] font-medium tracking-[-0.035em]">
+          {words.map((w, i) => <>{i > 0 && ' '}<span class="block">{w}</span></>)}
+        </h1>
+        <ul data-lines class="mt-6 text-[15px] leading-[1.6] sm:mt-8 sm:text-[17px]">
+          {home.lines.map((line) => <li>{line}</li>)}
+        </ul>
+      </div>
+      <div class="relative mt-6 min-h-0 flex-1 lg:mt-0 lg:h-full lg:flex-none">
+        <Picture
+          src={image(home.hero.portrait)}
+          formats={['avif', 'webp']}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 1024px) 27rem, 60vw"
+          alt={home.hero.portraitAlt}
+          loading="eager"
+          fetchpriority="high"
+          class="absolute right-0 bottom-0 h-full w-auto max-w-none [mask-image:linear-gradient(to_bottom,black_82%,transparent)] lg:static lg:h-full"
+          data-portrait
+        />
+      </div>
+    </div>
+  </section>
+
+  <ul data-doors class="mt-8 -mb-12 grid sm:-mb-24 lg:mt-6 lg:auto-cols-fr lg:grid-flow-col lg:gap-10">
+    {doors.map((door) => (
+      <li class="rule">
+        <a href={door.href} class="block py-5 lg:pb-0">
+          <span class="block text-[1.5rem] leading-[1.25] font-medium tracking-[-0.02em] sm:text-[1.75rem]">
+            <span data-door-label>{door.label}</span> <span aria-hidden="true" class="text-muted">→</span>
+          </span>
+          <span data-door-line class="mt-2 block max-w-[34ch] text-[15px] leading-[1.55] text-muted">{door.line}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Page>

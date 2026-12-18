@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro';
+import { loadSite } from '../lib/site';
+import { withBase } from '../lib/url';
+
+const site = loadSite();
+---
+<Page title="Page not found" description={site.descriptions.notFound}>
+  <p class="text-muted">{site.notFound.line}</p>
+  <p class="mt-8"><a href={withBase('/en/')} class="underline decoration-muted decoration-1 underline-offset-[0.2em]">Back to the start</a></p>
+</Page>

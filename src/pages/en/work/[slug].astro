@@ -1,0 +1,88 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import Page from '../../../layouts/Page.astro';
+import { optionalImage } from '../../../lib/images';
+import { visibleWork } from '../../../lib/work-entries';
+import { periodLabel, typeLabel } from '../../../lib/work';
+import { withBase } from '../../../lib/url';
+
+export async function getStaticPaths() {
+  const entries = await visibleWork();
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const PLACES: Record<string, string> = { TH: 'Thailand', JP: 'Japan', INTL: 'International' };
+const meta = [typeLabel(d.type), periodLabel(d.period), PLACES[d.location] ?? d.location].filter((m) => m.trim() !== '');
+// An empty role or organisation prints nothing, not a bare label.
+const facts = [
+  { label: 'Role', value: d.role.trim() },
+  { label: 'Organisation', value: d.org.trim() },
+].filter((f) => f.value !== '');
+
+// Up to three photographs, by convention work/<slug>/1.jpg to 3.jpg (or .png, .webp and the like); any of them may be missing.
+const photos = [1, 2, 3].flatMap((n) => {
+  const src = optionalImage(`work/${d.slug}/${n}`);
+  return src ? [src] : [];
+});
+---
+<Page title={d.title} description={d.summary} heading={false}>
+  <p class="label">{meta.join(' · ')}</p>
+  <h1 class="mt-5 text-[clamp(2.25rem,6.5vw,5rem)] leading-[1.04] font-medium tracking-[-0.03em] text-balance">{d.title}</h1>
+
+  {d.headlineNumber && (
+    <p class="mt-12 text-[clamp(3rem,9vw,7.5rem)] leading-[0.95] font-medium tracking-[-0.04em] text-balance sm:mt-16">{d.headlineNumber}</p>
+  )}
+
+  {d.summary.trim() && <p class="mt-10 max-w-[38rem] text-[1.25rem] leading-[1.6] sm:mt-12 sm:text-[1.375rem]">{d.summary}</p>}
+
+  {facts.length > 0 && (
+    <dl class="mt-10 sm:mt-12">
+      {facts.map((f) => (
+        <div class="rule py-4 last:border-b last:border-b-rule sm:grid sm:grid-cols-[11rem_1fr] sm:gap-8">
+          <dt class="label sm:pt-1">{f.label}</dt>
+          <dd class="mt-1 sm:mt-0">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+
+  {photos.length > 0 && (
+    <div data-gallery class="mt-16 grid gap-3 sm:mt-20 sm:grid-cols-2 sm:gap-4">
+      {photos.map((src, i) => (
+        <Picture
+          src={src}
+          formats={['avif', 'webp']}
+          widths={[640, 1024, 1600]}
+          sizes={i === 0 || photos.length === 2 ? '(min-width: 768px) 43rem, calc(100vw - 3rem)' : '(min-width: 768px) 21rem, (min-width: 640px) 50vw, calc(100vw - 3rem)'}
+          alt={`${d.title}, photo ${i + 1}`}
+          loading="lazy"
+          pictureAttributes={{ class: i === 0 || photos.length === 2 ? 'sm:col-span-2' : '' }}
+          class="aspect-[3/2] w-full object-cover"
+        />
+      ))}
+    </div>
+  )}
+
+  <div class="prose mt-16 sm:mt-20"><Content /></div>
+
+  {d.links.length > 0 && (
+    <ul class="mt-16 sm:mt-20">
+      {d.links.map((l) => (
+        <li class="rule last:border-b last:border-b-rule">
+          <a href={l.url} target="_blank" rel="noopener" class="flex items-baseline justify-between gap-6 py-5 text-[1.125rem] leading-[1.4] sm:text-[1.25rem]">
+            <span>{l.label}</span><span aria-hidden="true" class="text-muted">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  <p class="mt-16 sm:mt-20">
+    <a href={withBase('/en/work/')} class="text-[1.125rem] leading-[1.4] sm:text-[1.25rem]"><span aria-hidden="true" class="text-muted">←</span> All work</a>
+  </p>
+</Page>

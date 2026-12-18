@@ -1,0 +1,110 @@
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/noto-sans-thai";
+@import "tailwindcss";
+
+/*
+  One visual system for every page. Two colours: ink and cream. Muted is the one secondary
+  text colour, cream at 65% over ink, written as a solid value. Rule is cream at 15%, for hairlines only.
+*/
+@theme {
+  --color-ink: #0C0C0C;
+  --color-cream: #efeee9;
+  --color-muted: #a09f9c;
+  --color-rule: rgb(239 238 233 / 0.15);
+  --font-sans: "Hanken Grotesk Variable", "Noto Sans Thai Variable", "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-cream);
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.7;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  :lang(th), :lang(ja) { letter-spacing: 0; }
+
+  ::selection { background: var(--color-cream); color: var(--color-ink); }
+
+  a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  a:focus-visible { outline: 2px solid var(--color-cream); outline-offset: 3px; border-radius: 1px; }
+
+  @media (hover: hover) {
+    a:hover { opacity: 0.6; }
+  }
+}
+
+@layer components {
+  /* Small uppercase lines above lists and beside figures. */
+  .label {
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  /* Hairline, on an <hr> or as the top edge of an item. */
+  .rule { border-top: 1px solid var(--color-rule); }
+
+  /* Rendered Markdown. */
+  .prose { max-width: 65ch; }
+  .prose > :first-child { margin-top: 0; }
+  .prose > :last-child { margin-bottom: 0; }
+  .prose p, .prose ul, .prose ol, .prose blockquote { margin: 0 0 1.25em; }
+  .prose h2 {
+    margin: 2.75em 0 0.75em;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  .prose h3 {
+    margin: 2em 0 0.5em;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .prose h2 + *, .prose h3 + * { margin-top: 0; }
+  .prose ul { list-style: disc; padding-left: 1.25em; }
+  .prose ol { list-style: decimal; padding-left: 1.5em; }
+  .prose li { margin: 0.35em 0; padding-left: 0.25em; }
+  .prose li::marker { color: var(--color-muted); }
+  .prose strong { font-weight: 500; }
+  .prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-muted);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .prose blockquote { padding-left: 1.25em; border-left: 1px solid var(--color-rule); color: var(--color-muted); }
+  .prose hr { border-top: 1px solid var(--color-rule); margin: 3em 0; }
+  .prose code { font-family: inherit; font-size: 0.95em; color: var(--color-muted); }
+  .prose img { max-width: 100%; height: auto; }
+}
+
+/* The one entrance animation, and the crossfade between pages. Both are off under reduced motion. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up { animation: fade-up 600ms var(--ease-out-quint) both; }
+  a { transition: opacity 200ms ease; }
+  @view-transition { navigation: auto; }
+}
