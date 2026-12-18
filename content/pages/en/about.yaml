@@ -1,0 +1,11 @@
+# Owner's own words, moved from home.yaml unchanged.
+opening: "Education is my main focus, and I work on it from many aspects. With content, I want to make hard facts about Japan accessible to Thai people. With research, I hope to help create quality education that everyone can access. And in business, I see my work as an enabler for more educational opportunities."
+work:
+  heading: "งาน 仕事 Work"
+  items:
+    - name: "Content creation"
+      description: "As @takumyi I explain Japan to Thai viewers, from J-rock bands to Japanese work culture, the kind of facts that are hard to find in Thai. I've also spent ten years behind a camera, filming events for UNDP Thailand, UNICEF Thailand and others."
+    - name: "Research"
+      description: "I study why a tablet on every desk so rarely changes how a class is taught, first from inside Bangkok's city government and now at the University of Tokyo. ICT is not a silver bullet. I want to find out what else a classroom needs."
+    - name: "Business development"
+      description: "At Edsy I helped take an AI English tutor into Japan, then Korea, Turkey and Saudi Arabia, rebuilding every demo lesson around each country's own textbooks. I see business as an enabler, often the only way a good idea reaches a school at all."
