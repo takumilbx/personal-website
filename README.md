@@ -31,6 +31,8 @@ A case study in `content/work/en/` is public only when its frontmatter (the bloc
 
 `.github/workflows/deploy.yml` runs on a push to `main` and by hand from the Actions tab. It runs `npm test` and `npm run test:site`, and only if both pass does it publish the base-path build (`dist-base`) to GitHub Pages at https://takumilbx.github.io/personal-website/. That address is a preview: every page carries `noindex` and `robots.txt` disallows everything while the address contains `github.io`.
 
+`.github/workflows/test.yml` runs on every pull request into `main`. It runs `npm run check`, `npm test` and `npm run test:site` and publishes nothing, so a problem shows on the pull request before it is merged.
+
 The address is not set in the workflow. The `build:base` script in `package.json` sets both `SITE_URL` (`https://takumilbx.github.io`) and `SITE_BASE` (`/personal-website`) and writes the build to `dist-base`. `npm run test:site` runs that script (through `playwright.config.ts`), and the workflow uploads the `dist-base` folder it produces. Moving to a custom domain means editing that script: set `SITE_URL` to the domain and remove `SITE_BASE`. Once the address no longer contains `github.io`, the pages stop carrying `noindex` and `robots.txt` allows indexing and names the sitemap. The root page (`/`) keeps `noindex` always: it only forwards to `/en/`. The tests also pin the preview address, so the same change means updating them: `BASE` and the `https://takumilbx.github.io` lines in `tests/site/sweep.spec.ts`, and the `/personal-website/en/` line in `tests/site/frame.spec.ts`. Pages must be enabled once in the repository settings with "GitHub Actions" as the source.
 
 ## Where things are
