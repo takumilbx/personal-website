@@ -4,7 +4,7 @@ import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import pruneAssets from './src/lib/prune-assets.ts';
-import rehypeClean from './src/lib/rehype-clean.ts';
+import { markdownPipeline } from './src/lib/markdown.ts';
 import { showDrafts, workLinks } from './src/lib/work.ts';
 
 const base = (process.env.SITE_BASE || '').replace(/\/+$/, '');
@@ -20,7 +20,7 @@ export default defineConfig({
   // pruneAssets removes the photographs of case studies this build does not show (see src/lib/prune-assets.ts).
   integrations: [sitemap({ filter: (page) => new URL(page).pathname !== `${base}/` }), pruneAssets()],
   markdown: {
-    processor: unified({ rehypePlugins: [[rehypeClean, { links: workLinks('content/work/en', showDrafts(process.env), base) }]] }),
+    processor: unified(markdownPipeline(workLinks('content/work/en', showDrafts(process.env), base))),
   },
   vite: { plugins: [tailwindcss()] },
   i18n: {

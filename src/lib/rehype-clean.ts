@@ -7,7 +7,9 @@ const COMMENT = /<!--[\s\S]*?-->/g;
 const SLUG = /^[a-z0-9-]+$/;
 
 const isElement = (n: RootContent): n is Element => n.type === 'element';
-const isBlank = (n: RootContent) => n.type === 'text' && n.value.trim() === '';
+// A raw node holds HTML that Markdown passed through; one left with only whitespace is blank too.
+const isBlank = (n: RootContent) =>
+  (n.type === 'text' || (n as { type: string }).type === 'raw') && (n as { value: string }).value.trim() === '';
 const headingLevel = (n: RootContent) => (isElement(n) && /^h[1-6]$/.test(n.tagName) ? Number(n.tagName[1]) : 0);
 const hasContent = (n: RootContent) => !isBlank(n) && n.type !== 'comment';
 
@@ -25,37 +27,57 @@ function stripComments(node: Node): void {
   }) as Node['children'];
 }
 
-/** Pass 2: link or remove list items that start with a slug in inline code; drop lists left empty. */
-function relink(node: Node, links: Links): void {
-  const kids = node.children as RootContent[];
+/** The plain text of a node and its descendants. */
+const textOf = (n: RootContent): string =>
+  n.type === 'text' ? n.value : isElement(n) ? n.children.map(textOf).join('') : '';
+
+/**
+ * The slug a Related item starts with, as inline code, and the node that holds it. A tight list
+ * gives `li > code`; a list with blank lines between items gives `li > p > code`.
+ */
+function leadingSlug(li: Element): { holder: Element; code: Element; slug: string } | null {
+  let holder = li;
+  let first = holder.children.find((c) => !isBlank(c));
+  if (first && isElement(first) && first.tagName === 'p') {
+    holder = first;
+    first = holder.children.find((c) => !isBlank(c));
+  }
+  if (!first || !isElement(first) || first.tagName !== 'code' || first.children.length !== 1) return null;
+  const text = first.children[0];
+  return text.type === 'text' && SLUG.test(text.value) ? { holder, code: first, slug: text.value } : null;
+}
+
+/**
+ * Pass 2: in the list under the "Related" heading, link items that start with a visible slug in
+ * inline code and remove items that start with any other slug; drop the list if it is left empty.
+ */
+function relink(root: Root, links: Links): void {
   const kept: RootContent[] = [];
-  for (const child of kids) {
-    if (!isElement(child)) {
+  let section = '';
+  for (const child of root.children as RootContent[]) {
+    if (headingLevel(child)) section = textOf(child).trim();
+    const isList = isElement(child) && (child.tagName === 'ul' || child.tagName === 'ol');
+    if (!isList || section !== 'Related') {
       kept.push(child);
       continue;
     }
-    if (child.tagName === 'li') {
-      const first = child.children.find((c) => !isBlank(c));
-      if (first && isElement(first) && first.tagName === 'code' && first.children.length === 1) {
-        const text = first.children[0];
-        if (text.type === 'text' && SLUG.test(text.value)) {
-          const link = links[text.value];
-          if (!link) continue;
-          child.children[child.children.indexOf(first)] = {
-            type: 'element',
-            tagName: 'a',
-            properties: { href: link.href },
-            children: [{ type: 'text', value: link.title }],
-          };
-        }
-      }
-    }
-    relink(child, links);
-    const isList = child.tagName === 'ul' || child.tagName === 'ol';
-    if (isList && !child.children.some(isElement)) continue;
-    kept.push(child);
+    child.children = child.children.filter((li) => {
+      if (!isElement(li) || li.tagName !== 'li') return true;
+      const found = leadingSlug(li);
+      if (!found) return true;
+      const link = links[found.slug];
+      if (!link) return false;
+      found.holder.children[found.holder.children.indexOf(found.code)] = {
+        type: 'element',
+        tagName: 'a',
+        properties: { href: link.href },
+        children: [{ type: 'text', value: link.title }],
+      };
+      return true;
+    });
+    if (child.children.some(isElement)) kept.push(child);
   }
-  node.children = kept as Node['children'];
+  root.children = kept as Root['children'];
 }
 
 /** Pass 3: remove headings with no content before the next heading of the same or higher level. */
@@ -78,7 +100,10 @@ function dropEmptyHeadings(root: Root): void {
   }
 }
 
-/** Strips owner comments, links or removes Related items, and drops headings left empty. */
+/**
+ * Strips owner comments, links or removes Related items, and drops headings left empty. Notes are
+ * already cut from the Markdown source (see notes.ts); pass 1 stays as a second line of defence.
+ */
 export default function rehypeClean(options: { links: Links }) {
   return (tree: Root): void => {
     stripComments(tree);

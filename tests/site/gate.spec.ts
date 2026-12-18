@@ -28,13 +28,17 @@ test('only published case studies are built', () => {
   }
 });
 
+/** A note's marks in any form a page could carry them: as a comment, escaped as text, or a bare end. */
+const NOTE_MARKS = ['<!--', '&lt;!--', '&#x3C;!--', '&#60;!--', '-->', '--&gt;'];
+
 test('no owner note and no comment in any public page', () => {
   for (const dir of ['dist', 'dist-base']) {
     for (const f of htmlFiles(dir)) {
       const html = readFileSync(f, 'utf8');
       expect(html, f).not.toContain('TODO');
-      expect(html, f).not.toContain('<!--');
+      for (const mark of NOTE_MARKS) expect(html, `${f}: ${mark}`).not.toContain(mark);
       expect(html.toLowerCase(), f).not.toContain('awaiting the owner');
+      expect(html, f).not.toMatch(/<code>[a-z0-9-]+<\/code>:/); // no raw slug left from a Related list
     }
   }
 });
@@ -43,7 +47,7 @@ test('the drafts build cleans all eleven case studies', () => {
   for (const slug of allSlugs()) {
     const html = readFileSync(`dist-drafts/en/work/${slug}/index.html`, 'utf8');
     expect(html, slug).not.toContain('TODO');
-    expect(html, slug).not.toContain('<!--');
+    for (const mark of NOTE_MARKS) expect(html, `${slug}: ${mark}`).not.toContain(mark);
     expect(html, slug).not.toMatch(/<h2[^>]*>[^<]*<\/h2>\s*(<h2|<\/div>)/); // no heading left empty
     expect(html, slug).not.toMatch(/<code>[a-z0-9-]+<\/code>:/); // no raw slug in Related
   }

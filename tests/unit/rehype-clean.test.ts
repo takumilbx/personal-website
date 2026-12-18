@@ -60,3 +60,20 @@ test('leaves inline code alone outside the first position of a list item', () =>
   const tree = run(root(h('ul', h('li', 'see ', h('code', 'd'))), h('p', h('code', 'p'), ' x')));
   expect(tree).toEqual(root(h('ul', h('li', 'see ', h('code', 'd'))), h('p', h('code', 'p'), ' x')));
 });
+
+test('links an item in a loose Related list (li > p > code)', () => {
+  const tree = run(root(h('h2', 'Related'), h('ul', h('li', h('p', h('code', 'p'), ': why')), h('li', h('p', h('code', 'd'), ': hidden')))));
+  const a = { ...h('a', 'P'), properties: { href: '/en/work/p/' } };
+  expect(tree).toEqual(root(h('h2', 'Related'), h('ul', h('li', h('p', a, t(': why'))))));
+});
+
+test('leaves a list under any other heading alone', () => {
+  const list = () => h('ul', h('li', h('code', 'd'), ': a term, not a slug'));
+  const tree = run(root(h('h2', 'What I did'), list()));
+  expect(tree).toEqual(root(h('h2', 'What I did'), list()));
+});
+
+test('treats a raw node holding only whitespace as blank', () => {
+  const tree = run(root(h('h2', 'A'), h('p', 'a'), h('h2', 'B'), raw('\n  \n'), h('h2', 'C'), h('p', 'c')));
+  expect(tree.children.filter((c: N) => c.type === 'element').map((c: N) => c.children[0].value)).toEqual(['A', 'a', 'C', 'c']);
+});
