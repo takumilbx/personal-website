@@ -30,4 +30,4 @@ Not built, by decision (design section 3):
 
 Owner decisions, each with its file in `docs/checklist.md`: which case studies to publish; the `default` lines; a public email address; video thumbnails; fresh Creator figures; domain, hosting, analytics and the YouTube and X links; deleting the two old branches after the merge.
 
-Later work for a developer, once the owner decides: wire the domain (`SITE_URL`, drop `SITE_BASE`), run Lighthouse on Home and Links, add `th` and `ja` to `src/content.config.ts` when their first file is published.
+Later work for a developer, once the owner decides: wire the domain (edit the `build:base` script in `package.json`: set `SITE_URL` to the domain, remove `SITE_BASE`), run Lighthouse on Home and Links, add `th` and `ja` to `src/content.config.ts` when their first file is published.

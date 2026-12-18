@@ -31,7 +31,7 @@ A case study in `content/work/en/` is public only when its frontmatter (the bloc
 
 `.github/workflows/deploy.yml` runs on a push to `main`, on a push to the branch `claude/admiring-babbage-yiyhwg`, and by hand from the Actions tab. It runs `npm test` and `npm run test:site`, and only if both pass does it publish the base-path build (`dist-base`) to GitHub Pages at https://takumilbx.github.io/personal-website/. That address is a preview: every page carries `noindex` and `robots.txt` disallows everything while the address contains `github.io`.
 
-The workflow sets `SITE_URL` and `SITE_BASE` for the build. A custom domain later sets `SITE_URL` to the domain and leaves `SITE_BASE` unset. Pages must be enabled once in the repository settings with "GitHub Actions" as the source.
+The address is not set in the workflow. The `build:base` script in `package.json` sets both `SITE_URL` (`https://takumilbx.github.io`) and `SITE_BASE` (`/personal-website`) and writes the build to `dist-base`. `npm run test:site` runs that script (through `playwright.config.ts`), and the workflow uploads the `dist-base` folder it produces. Moving to a custom domain means editing that script: set `SITE_URL` to the domain and remove `SITE_BASE`. Once the address no longer contains `github.io`, pages stop carrying `noindex` and `robots.txt` allows indexing and names the sitemap. Pages must be enabled once in the repository settings with "GitHub Actions" as the source.
 
 ## Where things are
 
