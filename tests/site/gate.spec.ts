@@ -20,6 +20,36 @@ test('every built asset is used by a page', () => {
   }
 });
 
+/** Every `_astro/...` address in the HTML attributes and CSS `url(...)` of a build. */
+function assetAddresses(dir: string): string[] {
+  const found: string[] = [];
+  for (const e of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+    if (!e.isFile() || !/\.(html|css)$/.test(e.name)) continue;
+    const source = readFileSync(path.join(e.parentPath, e.name), 'utf8');
+    const values: string[] = [];
+    for (const m of source.matchAll(/\s(?:src|srcset|href|content)\s*=\s*"([^"]*)"/gi)) values.push(...m[1].split(','));
+    for (const m of source.matchAll(/url\(\s*["']?([^"')]+)/g)) values.push(m[1]);
+    for (const v of values) {
+      const address = v.trim().split(/\s+/)[0];
+      if (address.includes('/_astro/')) found.push(address);
+    }
+  }
+  return found;
+}
+
+test('every built asset a page names exists', () => {
+  test.skip(test.info().project.name !== 'desktop');
+  for (const dir of ['dist', 'dist-base']) {
+    const addresses = assetAddresses(dir);
+    expect(addresses.length, `${dir}: addresses found`).toBeGreaterThan(0);
+    const missing = addresses.filter((a) => {
+      const file = decodeURIComponent(new URL(a, 'http://x/').pathname).replace(/^.*?\/_astro\//, '');
+      return !existsSync(path.join(dir, '_astro', file));
+    });
+    expect(missing, `${dir}: addresses with no file`).toEqual([]);
+  }
+});
+
 test('only published case studies are built', () => {
   for (const dir of ['dist', 'dist-base']) {
     for (const slug of allSlugs())

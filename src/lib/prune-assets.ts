@@ -14,8 +14,8 @@ function files(dir: string): string[] {
 
 /**
  * The files in `<outDir>/_astro` whose name appears in no emitted text file. Matching is by file
- * name, so absolute, relative and base-path addresses all count as a use. Repeats until nothing
- * changes, so a file used only by a file that is itself unused goes too.
+ * name, plain or URL-encoded, so absolute, relative and base-path addresses all count as a use.
+ * Repeats until nothing changes, so a file used only by a file that is itself unused goes too.
  */
 export function unusedAssets(outDir: string): string[] {
   const assets = path.join(outDir, '_astro');
@@ -27,7 +27,10 @@ export function unusedAssets(outDir: string): string[] {
     const text = all.filter((f) => TEXT.test(f) && !unused.has(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
     for (const f of all) {
       if (unused.has(f) || path.dirname(f) !== assets) continue;
-      if (!text.includes(path.basename(f))) {
+      const name = path.basename(f);
+      // Astro writes an address through encodeURI, so a name with a space or non-ASCII letters
+      // appears percent-encoded; any of the three spellings counts as a use.
+      if (![name, encodeURI(name), encodeURIComponent(name)].some((n) => text.includes(n))) {
         unused.add(f);
         changed = true;
       }
