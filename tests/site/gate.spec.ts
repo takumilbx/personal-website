@@ -1,6 +1,24 @@
 import { expect, test } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { ALWAYS, allSlugs, htmlFiles, publishedSlugs } from './helpers';
+
+/** Every HTML, CSS, XML and JSON file under `dir`, read as one string. */
+function emittedText(dir: string): string {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && /\.(html|css|xml|json)$/.test(e.name))
+    .map((e) => readFileSync(path.join(e.parentPath, e.name), 'utf8'))
+    .join('\n');
+}
+
+test('every built asset is used by a page', () => {
+  test.skip(test.info().project.name !== 'desktop');
+  for (const dir of ['dist', 'dist-base']) {
+    const text = emittedText(dir);
+    const unused = readdirSync(`${dir}/_astro`).filter((f) => !text.includes(f));
+    expect(unused, `${dir}/_astro holds files no page uses`).toEqual([]);
+  }
+});
 
 test('only published case studies are built', () => {
   for (const dir of ['dist', 'dist-base']) {

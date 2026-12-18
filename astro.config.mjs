@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import pruneAssets from './src/lib/prune-assets.ts';
 import rehypeClean from './src/lib/rehype-clean.ts';
 import { showDrafts, workLinks } from './src/lib/work.ts';
 
@@ -16,7 +17,8 @@ export default defineConfig({
   base: process.env.SITE_BASE || '/',
   output: 'static',
   // The root page only forwards to /en/, so it stays out of the sitemap. The 404 page is left out by the integration.
-  integrations: [sitemap({ filter: (page) => new URL(page).pathname !== `${base}/` })],
+  // pruneAssets removes the photographs of case studies this build does not show (see src/lib/prune-assets.ts).
+  integrations: [sitemap({ filter: (page) => new URL(page).pathname !== `${base}/` }), pruneAssets()],
   markdown: {
     processor: unified({ rehypePlugins: [[rehypeClean, { links: workLinks('content/work/en', showDrafts(process.env), base) }]] }),
   },
