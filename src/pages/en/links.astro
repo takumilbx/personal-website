@@ -28,7 +28,8 @@ const buttons = [
   ...page('contact'),
 ];
 ---
-<Page title="Links" description="Links for the @takumyi bio." frame={false} heading={false}>
+<Page title="Links" description="Links for the @takumyi bio." frame={false} heading={false} fade={false}>
+  {/* Nothing here is in a header, so the avatar and name must paint in the first frame; only the rest fades up. */}
   <div class="mx-auto flex w-full max-w-sm flex-col items-center text-center">
     {/* The portrait is a half-length cutout; the circle shows it enlarged so the face fills it. */}
     <div class="size-24 overflow-hidden rounded-full border border-rule">
@@ -43,8 +44,8 @@ const buttons = [
       />
     </div>
     <h1 class="mt-5 text-[1.75rem] leading-[1.15] font-medium tracking-[-0.02em]">{site.name}</h1>
-    <p class="mt-2 text-[15px] text-muted">{home.lines[0]} · {home.lines[1]}</p>
-    <ul class="mt-10 flex w-full flex-col gap-3">
+    <p class="fade-up mt-2 text-[15px] text-muted">{home.lines[0]} · {home.lines[1]}</p>
+    <ul class="fade-up mt-10 flex w-full flex-col gap-3">
       {buttons.map((b) => (
         <li>
           <a

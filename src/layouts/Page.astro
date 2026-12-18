@@ -10,15 +10,16 @@ interface Props {
   heading?: string | false;
   width?: 'reading' | 'wide';
   frame?: boolean;
+  fade?: boolean;
 }
-const { title, description, heading, width = 'reading', frame = true } = Astro.props;
+const { title, description, heading, width = 'reading', frame = true, fade = true } = Astro.props;
 const { name } = loadSite();
 const fullTitle = title === name ? title : `${title} · ${name}`;
 const h1 = heading === false ? null : (heading ?? title);
 ---
 <Base title={fullTitle} description={description}>
   {frame && <Header />}
-  <main class:list={['fade-up mx-auto w-full flex-1 px-6 pt-16 pb-24 sm:px-10 sm:pt-28 sm:pb-36', width === 'wide' ? 'max-w-6xl' : 'max-w-3xl']}>
+  <main class:list={[fade && 'fade-up', 'mx-auto w-full flex-1 px-6 pt-16 pb-24 sm:px-10 sm:pt-28 sm:pb-36', width === 'wide' ? 'max-w-6xl' : 'max-w-3xl']}>
     {h1 && (
       <h1 class="mb-10 text-[clamp(2.25rem,6.5vw,5rem)] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:mb-14">{h1}</h1>
     )}
