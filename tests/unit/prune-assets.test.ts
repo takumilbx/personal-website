@@ -1,13 +1,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { unusedAssets } from '../../src/lib/prune-assets';
 
-const SCRATCH = '/tmp/claude-0/s/672120102862/scratchpad';
 let dir: string;
 beforeEach(() => {
-  mkdirSync(SCRATCH, { recursive: true });
-  dir = mkdtempSync(join(SCRATCH, 'prune-'));
+  dir = mkdtempSync(join(tmpdir(), 'prune-'));
   mkdirSync(join(dir, '_astro'));
 });
 afterEach(() => {
