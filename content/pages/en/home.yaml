@@ -1,93 +1,15 @@
-# Copy and settings for the home page (the landing page brief in docs/landing-page-brief.md).
-# Every value marked "default" was chosen by the builder on 2026-09-21 because the owner had not
-# answered that question yet. Change any of them here; no code change is needed.
-
-title: "Takumi — Oshiyama"            # default (brief Q2)
+title: "Takumi Oshiyama"
 description: "Takumi Oshiyama: education researcher working between Thailand and Japan, and the creator behind @takumyi."
-brand: "Takumi"                       # default (Q2)
-year: "2026"                          # default (Q3)
-marquee: "Takumi — Oshiyama"          # default (Q2)
-
-nav:                                  # default (Q3): three labels, as in the reference
-  - { label: "Work", href: "/en/work/" }
-  - { label: "Creator", href: "/en/creator/" }
-  - { label: "About", href: "/en/about/" }
-
-social:                               # confirmed handles; YouTube and X still unconfirmed (Q3)
-  - { label: "TikTok", href: "https://www.tiktok.com/@takumyi" }
-  - { label: "Instagram", href: "https://www.instagram.com/takumyi" }
-  - { label: "LinkedIn", href: "https://linkedin.com/in/takumioshiyama" }
-
-drawer:
-  navLabel: "Site index"              # default (Q9)
-  socialLabel: "Find me"              # default (Q9)
-
-footer:                               # default (Q9), facts from the CV
-  left:
-    - "Education researcher"
-    - "Creator behind @takumyi"
-    - "Between Bangkok and Tokyo"
-  right:
-    - "Master's student"
-    - "The University of Tokyo"
-
+lines:                                   # default: the September footer lines
+  - "Education researcher"
+  - "Creator behind @takumyi"
+  - "Between Bangkok and Tokyo"
+  - "Master's student, The University of Tokyo"
 hero:
-  background: "/images/home/hero-background.jpg"                      # asset needed: /images/home/hero-background.jpg (empty = plain ink)
-  cutout: "/images/home/portrait.png"           # transparent PNG portrait cutout
-  cutoutAlt: "Portrait of Takumi Oshiyama"
-  magnet: true                        # default (Q7): cutout follows the cursor on desktop only
-
-media:                                # 18 stills extracted from showreel & video productions
-  - { src: "/images/media/01.jpg", alt: "UN IOM documentary filming" }
-  - { src: "/images/media/02.jpg", alt: "Great to Growth Forum" }
-  - { src: "/images/media/03.jpg", alt: "HackSolution youth innovation" }
-  - { src: "/images/media/04.jpg", alt: "DDA conference recap" }
-  - { src: "/images/media/05.jpg", alt: "Bluebik video production" }
-  - { src: "/images/media/06.jpg", alt: "Hin Lad Nai forest fieldwork" }
-  - { src: "/images/media/07.jpg", alt: "YOASOBI concert filming" }
-  - { src: "/images/media/08.jpg", alt: "YOASOBI Thailand interview" }
-  - { src: "/images/media/09.jpg", alt: "AAA tour filming" }
-  - { src: "/images/media/10.jpg", alt: "MBK commercial shoot" }
-  - { src: "/images/media/11.jpg", alt: "Showreel cinematic b-roll" }
-  - { src: "/images/media/12.jpg", alt: "Siam Paragon Songkran" }
-  - { src: "/images/media/13.jpg", alt: "Right to Love Bangkok Pride" }
-  - { src: "/images/media/14.jpg", alt: "Edsy speaking coach demo" }
-  - { src: "/images/media/15.jpg", alt: "Faculty interview shoot" }
-  - { src: "/images/media/16.jpg", alt: "Alumni interview shoot" }
-  - { src: "/images/media/17.jpg", alt: "Japan Fair @takumyi vlog" }
-  - { src: "/images/media/18.jpg", alt: "Tokyo street culture @takumyi" }
-
-about:
-  heading: "About me"
-  # Owner's own words, 2026-09-26 and 2026-09-27, grammar cleaned only. Opening line is his answer to "what is your main thing".
-  paragraph: "Education is my main focus, and I work on it from many aspects. With content, I want to make hard facts about Japan accessible to Thai people. With research, I hope to help create quality education that everyone can access. And in business, I see my work as an enabler for more educational opportunities."
-  cta: { label: "Contact me", href: "/en/contact/" }   # default (Q12): the contact page, not a mailto
-
-services:
-  # Owner feedback 2026-09-26: no AI-style aphorisms. The heading is the word for work in the three languages he works in.
-  # Item names are his own words. Translation removed 2026-09-26: the owner says it is not a main job.
-  # Alternatives for the heading: "Day jobs, plural" or plain "Work".
-  heading: "งาน 仕事 Work"
-  items:
-    - name: "Content creation"
-      description: "As @takumyi I explain Japan to Thai viewers, from J-rock bands to Japanese work culture, the kind of facts that are hard to find in Thai. I've also spent ten years behind a camera, filming events for UNDP Thailand, UNICEF Thailand and others."
-    - name: "Research"
-      description: "I study why a tablet on every desk so rarely changes how a class is taught, first from inside Bangkok's city government and now at the University of Tokyo. ICT is not a silver bullet. I want to find out what else a classroom needs."
-    - name: "Business development"
-      description: "At Edsy I helped take an AI English tutor into Japan, then Korea, Turkey and Saudi Arabia, rebuilding every demo lesson around each country's own textbooks. I see business as an enabler, often the only way a good idea reaches a school at all."
-
-projects:
-  heading: "Projects"
-  buttonLabel: "Read the case study"  # default (Q9)
-  items:                              # three featured case studies with real photography
-    - slug: bangkok-education-policy-map
-      category: "Policy"
-      images: ["/images/work/bangkok-education-policy-map/1.jpg", "/images/work/bangkok-education-policy-map/2.jpg", "/images/work/bangkok-education-policy-map/3.jpg"]
-    - slug: digital-classroom-vs-giga-school
-      category: "Research"
-      images: ["/images/work/digital-classroom-vs-giga-school/1.jpg", "/images/work/digital-classroom-vs-giga-school/2.jpg", "/images/work/digital-classroom-vs-giga-school/3.jpg"]
-    - slug: edsy-japan-market-entry
-      category: "EdTech"
-      images: ["/images/work/edsy-japan-market-entry/1.jpg", "/images/work/edsy-japan-market-entry/2.jpg", "/images/work/edsy-japan-market-entry/3.jpg"]
-
-closing: "Takumi Oshiyama, 2026"      # default (Q9)
+  background: "home/hero-background.jpg"
+  portrait: "home/portrait.png"
+  portraitAlt: "Portrait of Takumi Oshiyama"
+doors:
+  - { key: work, line: "Case studies from policy, research and EdTech." }                        # default
+  - { key: creator, line: "I want to make hard facts about Japan accessible to Thai people." }   # his sentence
+  - { key: about, line: "Education is my main focus, and I work on it from many aspects." }      # his sentence

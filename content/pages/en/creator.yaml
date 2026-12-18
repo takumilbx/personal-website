@@ -1,0 +1,19 @@
+stills:                                # 18 stills from the showreel and video productions, moved from home.yaml
+  - { src: "media/01.jpg", alt: "UN IOM documentary filming" }
+  - { src: "media/02.jpg", alt: "Great to Growth Forum" }
+  - { src: "media/03.jpg", alt: "HackSolution youth innovation" }
+  - { src: "media/04.jpg", alt: "DDA conference recap" }
+  - { src: "media/05.jpg", alt: "Bluebik video production" }
+  - { src: "media/06.jpg", alt: "Hin Lad Nai forest fieldwork" }
+  - { src: "media/07.jpg", alt: "YOASOBI concert filming" }
+  - { src: "media/08.jpg", alt: "YOASOBI Thailand interview" }
+  - { src: "media/09.jpg", alt: "AAA tour filming" }
+  - { src: "media/10.jpg", alt: "MBK commercial shoot" }
+  - { src: "media/11.jpg", alt: "Showreel cinematic b-roll" }
+  - { src: "media/12.jpg", alt: "Siam Paragon Songkran" }
+  - { src: "media/13.jpg", alt: "Right to Love Bangkok Pride" }
+  - { src: "media/14.jpg", alt: "Edsy speaking coach demo" }
+  - { src: "media/15.jpg", alt: "Faculty interview shoot" }
+  - { src: "media/16.jpg", alt: "Alumni interview shoot" }
+  - { src: "media/17.jpg", alt: "Japan Fair @takumyi vlog" }
+  - { src: "media/18.jpg", alt: "Tokyo street culture @takumyi" }

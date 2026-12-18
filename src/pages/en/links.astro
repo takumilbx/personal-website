@@ -1,30 +1,59 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { mapHomeUrls, readYaml, type HomeContent } from '../../lib/content';
-import { withBase } from '../../lib/url';
+import { Picture } from 'astro:assets';
+import Page from '../../layouts/Page.astro';
+import { readYaml } from '../../lib/content';
+import { image } from '../../lib/images';
 import { loadSite, navItems } from '../../lib/site';
+import { withBase } from '../../lib/url';
 import { visibleWork } from '../../lib/work-entries';
-const home = mapHomeUrls(readYaml<HomeContent>('pages/en/home.yaml'), withBase);
-const hasWork = navItems(loadSite(), (await visibleWork()).length > 0).some((n) => n.key === 'work');
+
+interface Home {
+  lines: string[];
+  hero: { portrait: string; portraitAlt: string };
+}
+
+const home = readYaml<Home>('pages/en/home.yaml');
+const site = loadSite();
+const nav = navItems(site, (await visibleWork()).length > 0);
+const page = (key: string) => nav.filter((n) => n.key === key).map((n) => ({ label: n.label, href: withBase(n.href), external: false }));
+const social = (label: string) => site.social.filter((s) => s.label === label).map((s) => ({ ...s, external: true }));
+
 const buttons = [
-  { label: 'Latest video', href: home.social[0].href },
-  { label: '@takumyi', href: withBase('/en/creator/') },
-  ...(hasWork ? [{ label: 'Work', href: withBase('/en/work/') }] : []),
-  ...home.social.slice(1),
-  { label: 'Contact', href: withBase('/en/contact/') },
+  ...(site.latestVideo ? [{ label: 'Latest video', href: site.latestVideo, external: true }] : []),
+  ...social('TikTok'),
+  ...page('creator'),
+  ...page('work'),
+  ...social('Instagram'),
+  ...social('LinkedIn'),
+  ...page('contact'),
 ];
 ---
-<Base title={`Links · ${home.brand}`} description="Links for the @takumyi bio.">
-  <main class="mx-auto flex min-h-[100dvh] w-full max-w-sm flex-col items-center px-4 py-12" style="padding-top: calc(3rem + env(safe-area-inset-top, 0px)); padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px))">
-    <img src={home.hero.cutout} alt={home.hero.cutoutAlt} class="h-24 w-24 rounded-full bg-panel object-cover" />
-    <h1 class="mt-4 text-xl font-medium tracking-[-0.02em]">{home.marquee}</h1>
-    <p class="mt-1 text-sm text-cream/60">{home.footer.left[0]} · {home.footer.left[1]}</p>
-    <ul class="mt-8 flex w-full flex-col gap-3">
+<Page title="Links" description="Links for the @takumyi bio." frame={false} heading={false}>
+  <div class="mx-auto flex w-full max-w-sm flex-col items-center text-center">
+    {/* The portrait is a half-length cutout; the circle shows it enlarged so the face fills it. */}
+    <div class="size-24 overflow-hidden rounded-full border border-rule">
+      <Picture
+        src={image(home.hero.portrait)}
+        formats={['avif', 'webp']}
+        widths={[192, 384]}
+        sizes="170px"
+        alt={home.hero.portraitAlt}
+        loading="eager"
+        class="size-full origin-[50%_48%] scale-[1.35] object-cover object-[50%_10%]"
+      />
+    </div>
+    <h1 class="mt-5 text-[1.75rem] leading-[1.15] font-medium tracking-[-0.02em]">{site.name}</h1>
+    <p class="mt-2 text-[15px] text-muted">{home.lines[0]} · {home.lines[1]}</p>
+    <ul class="mt-10 flex w-full flex-col gap-3">
       {buttons.map((b) => (
         <li>
-          <a href={b.href} class="flex min-h-[48px] w-full items-center justify-center rounded-full border border-cream/40 px-6 text-[12px] font-medium uppercase tracking-[0.16em] transition-[background-color,border-color,transform] duration-300 ease-premium hover:border-cream hover:bg-cream/5 active:scale-[0.98]">{b.label}</a>
+          <a
+            href={b.href}
+            {...(b.external ? { target: '_blank', rel: 'noopener' } : {})}
+            class="flex min-h-14 w-full items-center justify-center rounded-full border border-cream/30 px-6 text-[15px] font-medium"
+          >{b.label}</a>
         </li>
       ))}
     </ul>
-  </main>
-</Base>
+  </div>
+</Page>
