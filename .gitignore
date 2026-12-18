@@ -13,3 +13,9 @@ dist/
 
 # OS files
 .DS_Store
+
+# Test and extra build output
+dist-base/
+dist-drafts/
+test-results/
+playwright-report/

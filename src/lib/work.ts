@@ -1,0 +1,42 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { load } from 'js-yaml';
+
+export type Status = 'placeholder' | 'draft' | 'published';
+
+export interface WorkLink {
+  title: string;
+  href: string;
+}
+
+/** Drafts show only in a local build that sets SHOW_DRAFTS=1. */
+export function showDrafts(env: Record<string, string | undefined>): boolean {
+  return env.SHOW_DRAFTS === '1';
+}
+
+/** A case study is public only when published; drafts also show when `drafts` is on. */
+export function isVisible(status: Status, drafts: boolean): boolean {
+  return status === 'published' || (drafts && status === 'draft');
+}
+
+/** Featured first, then newest period start. Returns a new array. */
+export function sortWork<T extends { data: { featured: boolean; period: { start: string } } }>(entries: T[]): T[] {
+  return [...entries].sort((a, b) => {
+    if (a.data.featured !== b.data.featured) return a.data.featured ? -1 : 1;
+    return b.data.period.start.localeCompare(a.data.period.start);
+  });
+}
+
+/** Visible case studies in `dir`, keyed by slug (the file name), read straight from frontmatter. */
+export function workLinks(dir: string, drafts: boolean, base: string): Record<string, WorkLink> {
+  const out: Record<string, WorkLink> = {};
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
+    const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(path.join(dir, file), 'utf8'));
+    if (!match) continue;
+    const data = load(match[1]) as { title?: string; status?: Status } | null;
+    if (!data?.status || !isVisible(data.status, drafts)) continue;
+    const slug = file.replace(/\.md$/, '');
+    out[slug] = { title: String(data.title ?? slug), href: `${base}/en/work/${slug}/` };
+  }
+  return out;
+}
