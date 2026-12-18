@@ -4,7 +4,7 @@ Status: 2026-12-18. The rebuild is finished and tested. This file says what chan
 
 ## What the rebuild changed
 
-- **One branch.** The two earlier branches are merged into `claude/admiring-babbage-yiyhwg`. It reaches `main` through a pull request that the owner approves.
+- **One branch.** The two earlier branches were merged into one working branch, and that branch was merged into `main` on 18 December 2026. The site now builds and deploys from `main` only.
 - **A publishing gate.** A case study is public only with `status: published`. All eleven are `draft`, so the site has no Work section yet. Owner notes (HTML comments) never reach the page, and a heading with nothing under it is left out.
 - **One visual system.** Ink and cream, one secondary text colour, Hanken Grotesk and Noto Sans Thai at two weights, one centred column. The marquee, cursor portrait, scroll effects and grain overlay are gone.
 - **No client-side JavaScript.** React, Framer Motion and Lucide are removed. All text shows with JavaScript off, and motion stops under reduced motion.
