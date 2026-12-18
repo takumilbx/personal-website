@@ -1,29 +1,28 @@
 ---
 import Base from './Base.astro';
-import { readYaml, type HomeContent } from '../lib/content';
-import { withBase } from '../lib/url';
-import { loadSite, navItems } from '../lib/site';
-import { visibleWork } from '../lib/work-entries';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { loadSite } from '../lib/site';
 
-interface Props { title: string; description?: string; heading?: string; maxWidth?: string }
-const { title, description, heading, maxWidth = 'max-w-3xl' } = Astro.props;
-const home = readYaml<HomeContent>('pages/en/home.yaml');
-const nav = navItems(loadSite(), (await visibleWork()).length > 0);
+interface Props {
+  title: string;
+  description: string;
+  heading?: string | false;
+  width?: 'reading' | 'wide';
+  frame?: boolean;
+}
+const { title, description, heading, width = 'reading', frame = true } = Astro.props;
+const { name } = loadSite();
+const fullTitle = title === name ? title : `${title} · ${name}`;
+const h1 = heading === false ? null : (heading ?? title);
 ---
-<Base title={`${title} · ${home.brand}`} description={description}>
-  <header class="flex items-start justify-between px-6 pt-6 text-[13px] sm:px-10 sm:pt-8">
-    <a href={withBase('/en/')} class="text-[15px] font-medium tracking-[0.02em]">{home.brand}</a>
-    <nav aria-label="Site" class="flex gap-5">
-      {nav.map((l) => <a href={withBase(l.href)} class="transition-opacity duration-300 hover:opacity-60">{l.label}</a>)}
-    </nav>
-  </header>
-  <main class={`mx-auto w-full ${maxWidth} px-6 py-16 sm:px-10 sm:py-24`}>
-    <h1 class="mb-10 font-medium leading-[1.02] tracking-[-0.03em]" style="font-size: clamp(2.25rem, 6.5vw, 80px)">{heading ?? title}</h1>
+<Base title={fullTitle} description={description}>
+  {frame && <Header />}
+  <main class:list={['fade-up mx-auto w-full flex-1 px-6 pt-16 pb-24 sm:px-10 sm:pt-28 sm:pb-36', width === 'wide' ? 'max-w-6xl' : 'max-w-3xl']}>
+    {h1 && (
+      <h1 class="mb-10 text-[clamp(2.25rem,6.5vw,5rem)] leading-[1.04] font-medium tracking-[-0.03em] text-balance sm:mb-14">{h1}</h1>
+    )}
     <slot />
   </main>
-  <footer class="border-t border-cream/10 px-6 py-10 text-[12px] text-cream/55 sm:px-10 sm:text-[13px]">
-    <ul class="flex flex-wrap gap-5">
-      {home.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="transition-opacity duration-300 hover:opacity-60">{s.label}</a></li>)}
-    </ul>
-  </footer>
+  {frame && <Footer />}
 </Base>

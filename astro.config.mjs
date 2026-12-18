@@ -12,7 +12,7 @@ const base = (process.env.SITE_BASE || '').replace(/\/+$/, '');
 // https://takumilbx.github.io/personal-website/, so its workflow sets SITE_BASE=/personal-website.
 // A custom domain later sets SITE_URL to that domain and leaves SITE_BASE unset.
 export default defineConfig({
-  site: process.env.SITE_URL || undefined,
+  site: process.env.SITE_URL || 'http://localhost:4321',
   base: process.env.SITE_BASE || '/',
   output: 'static',
   markdown: {
@@ -23,6 +23,6 @@ export default defineConfig({
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'th', 'ja'],
-    routing: { prefixDefaultLocale: true, redirectToDefaultLocale: true },
+    routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
 });

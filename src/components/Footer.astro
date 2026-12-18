@@ -1,0 +1,15 @@
+---
+import { loadSite } from '../lib/site';
+
+const site = loadSite();
+---
+<footer class="mx-auto w-full max-w-6xl px-6 sm:px-10">
+  <div class="rule flex flex-col gap-4 py-8 text-[15px] sm:flex-row sm:items-baseline sm:justify-between sm:py-10">
+    <p class="text-muted">{`${site.name}, ${new Date().getFullYear()}`}</p>
+    <ul class="flex gap-x-6 sm:gap-x-8">
+      {site.social.map((s) => (
+        <li><a href={s.href} target="_blank" rel="noopener" class="text-muted">{s.label}</a></li>
+      ))}
+    </ul>
+  </div>
+</footer>

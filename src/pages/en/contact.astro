@@ -1,12 +1,27 @@
 ---
 import Page from '../../layouts/Page.astro';
-import { readYaml, type HomeContent } from '../../lib/content';
-const home = readYaml<HomeContent>('pages/en/home.yaml');
+import { loadSite } from '../../lib/site';
+
+const site = loadSite();
+const rows = [
+  ...(site.contact.email ? [{ label: site.contact.email, href: `mailto:${site.contact.email}`, external: false }] : []),
+  ...site.social.map((s) => ({ ...s, external: true })),
+];
 ---
 <Page title="Contact" description="Research collaboration, speaking, or brand work: how to reach Takumi Oshiyama.">
-  <p class="text-lg font-light leading-relaxed">Research collaboration, speaking, interpreting, or brand work. The quickest route for now is a direct message on Instagram or TikTok, or a note on LinkedIn.</p>
-  <ul class="mt-8 flex flex-col gap-3 text-base">
-    {home.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="underline underline-offset-4 hover:opacity-60">{s.label}</a></li>)}
+  <p class="max-w-[34rem] text-[1.25rem] leading-[1.6] sm:text-[1.375rem]">Research collaboration, speaking, or brand work. The quickest route is a direct message on Instagram or TikTok, or a note on LinkedIn.</p>
+  <ul class="mt-14 sm:mt-20">
+    {rows.map((r) => (
+      <li class="rule last:border-b last:border-b-rule">
+        <a
+          href={r.href}
+          {...(r.external ? { target: '_blank', rel: 'noopener' } : {})}
+          class="flex items-baseline justify-between gap-6 py-5 text-[1.25rem] leading-[1.4] sm:text-[1.375rem]"
+        >
+          <span>{r.label}</span>
+          <span aria-hidden="true" class="text-muted">{r.external ? '↗' : '→'}</span>
+        </a>
+      </li>
+    ))}
   </ul>
-  {/* TODO owner: add the public email address and a form once confirmed (site-structure.md, open item 8). */}
 </Page>

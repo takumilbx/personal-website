@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import { withBase } from '../lib/url';
+---
+<Page title="Page not found" description="This page does not exist.">
+  <p class="text-muted">This page does not exist.</p>
+  <p class="mt-8"><a href={withBase('/en/')} class="underline decoration-muted decoration-1 underline-offset-[0.2em]">Back to the start</a></p>
+</Page>
