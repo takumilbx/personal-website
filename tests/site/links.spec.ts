@@ -48,6 +48,5 @@ test('links transfers at most 150 KB on a phone', async ({ page }, testInfo) => 
 
 test('no axe violations on Links', async ({ page }) => {
   await page.goto('/en/links/');
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   await expectNoAxeViolations(page);
 });

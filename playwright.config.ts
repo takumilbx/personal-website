@@ -8,7 +8,8 @@ export default defineConfig({
     {
       command: 'npm run build && npm run build:base && npm run build:drafts && node scripts/serve-dist.mjs dist 4321',
       url: 'http://localhost:4321/en/',
-      timeout: 180000,
+      // Three cold builds take about two minutes today, and every new picture adds image encoding to each.
+      timeout: 600000,
       reuseExistingServer: false,
     },
     {

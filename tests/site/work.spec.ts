@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { draftsBuildSlugs, expectNoAxeViolations, frontmatter, photoCount } from './helpers';
+import { draftsBuildSlugs, expectNoAxeViolations, expectNoSidewaysScroll, frontmatter, photoCount } from './helpers';
 
 // Every case study is a draft today, so these run against the drafts build, served on its own port.
 // Which studies they use is read from content/, so adding, removing or editing one keeps them valid.
@@ -94,12 +94,7 @@ test('no sideways scroll at 320 px', async ({ page }) => {
   const longest = shown.reduce((a, b) => (String(frontmatter(b).title).length > String(frontmatter(a).title).length ? b : a));
   for (const url of [INDEX, caseStudy(longest), ...(withPictures ? [caseStudy(withPictures)] : [])]) {
     await page.goto(url);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(320);
-    // The body clips sideways overflow, so also check that nothing reaches past the right edge.
-    const widest = await page.evaluate(() =>
-      Math.max(...[...document.querySelectorAll('body *')].map((el) => el.getBoundingClientRect().right)),
-    );
-    expect(widest, url).toBeLessThanOrEqual(320);
+    await expectNoSidewaysScroll(page, url);
   }
 });
 

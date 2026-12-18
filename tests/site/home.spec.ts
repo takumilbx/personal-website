@@ -90,7 +90,6 @@ test('home transfers at most 500 KB on a phone', async ({ page }, testInfo) => {
 
 test('no axe violations on Home', async ({ page }) => {
   await page.goto('/en/');
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
   await expectNoAxeViolations(page);
 });
 

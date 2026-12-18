@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { existsSync, readdirSync } from 'node:fs';
-import { contentYaml, expectNoAxeViolations } from './helpers';
+import { contentYaml, expectNoAxeViolations, expectNoSidewaysScroll } from './helpers';
 
 const ROUTE = '/en/creator/';
 
@@ -130,9 +130,5 @@ test('a link to Contact', async ({ page }) => {
 test('no sideways scroll at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(ROUTE);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  const widest = await page.evaluate(() =>
-    Math.max(...[...document.querySelectorAll('body *')].map((el) => el.getBoundingClientRect().right)),
-  );
-  expect(widest).toBeLessThanOrEqual(320);
+  await expectNoSidewaysScroll(page, ROUTE);
 });

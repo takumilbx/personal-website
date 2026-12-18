@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ALWAYS, allSlugs, draftsBuildSlugs, expectNoAxeViolations, htmlFiles, publishedSlugs } from './helpers';
+import { ALWAYS, allSlugs, draftsBuildSlugs, expectNoAxeViolations, expectNoSidewaysScroll, htmlFiles, publishedSlugs } from './helpers';
 
 // The whole-site sweep: one check on every route, the way a visitor could meet it.
 const PUBLIC = 'http://localhost:4321';
@@ -135,17 +135,6 @@ test('no page ships a script file', () => {
 
 // ---- layout and motion, on every route ----------------------------------------------------------
 
-async function expectNoSidewaysScroll(page: Page, label: string, width: number) {
-  const { scroll, client, widest } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    client: document.documentElement.clientWidth,
-    // The body clips sideways overflow, so also check that nothing reaches past the right edge.
-    widest: Math.max(...[...document.querySelectorAll('body *')].map((el) => el.getBoundingClientRect().right)),
-  }));
-  expect(scroll, `${label} scrollWidth at ${width}`).toBeLessThanOrEqual(client);
-  expect(widest, `${label} widest element at ${width}`).toBeLessThanOrEqual(client);
-}
-
 test.describe('no page scrolls sideways at 390 or 320 px', () => {
   for (const { name, url } of ROUTES)
     test(name, async ({ page }, testInfo) => {
@@ -153,7 +142,7 @@ test.describe('no page scrolls sideways at 390 or 320 px', () => {
       for (const width of [390, 320]) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto(url);
-        await expectNoSidewaysScroll(page, name, width);
+        await expectNoSidewaysScroll(page, name);
       }
     });
 });

@@ -146,7 +146,6 @@ test.describe('under reduced motion', () => {
 test('no axe violations', async ({ page }) => {
   for (const route of ['/en/contact/', '/en/nope/']) {
     await page.goto(route);
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     await expectNoAxeViolations(page);
   }
 });

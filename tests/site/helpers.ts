@@ -60,6 +60,24 @@ export async function expectNoAxeViolations(page: Page): Promise<void> {
   expect(violations, violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`).join('\n')).toEqual([]);
 }
 
+/**
+ * Fails when the page scrolls sideways or anything reaches past the right edge. Waits for the web
+ * fonts first: the fallback font is wider, so measuring before the swap gives random failures.
+ */
+export async function expectNoSidewaysScroll(page: Page, label: string): Promise<void> {
+  const { scroll, client, widest } = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return {
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+      // The body clips sideways overflow, so also check that nothing reaches past the right edge.
+      widest: Math.max(...[...document.querySelectorAll('body *')].map((el) => el.getBoundingClientRect().right)),
+    };
+  });
+  expect(scroll, `${label} scrollWidth at ${client}`).toBeLessThanOrEqual(client);
+  expect(widest, `${label} widest element at ${client}`).toBeLessThanOrEqual(client);
+}
+
 /** Sum of response body bytes for one navigation, in KB. */
 export async function transferKB(page: Page, url: string): Promise<number> {
   const pending: Promise<number>[] = [];
