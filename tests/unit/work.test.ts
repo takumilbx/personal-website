@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { isVisible, showDrafts, sortWork, workLinks } from '../../src/lib/work';
+import { isVisible, periodLabel, showDrafts, sortWork, typeLabel, workLinks } from '../../src/lib/work';
 
 let dir: string;
 beforeEach(() => {
@@ -40,4 +40,18 @@ test('workLinks lists only visible case studies', () => {
 
 test('the deploy workflow never shows drafts', () => {
   expect(readFileSync('.github/workflows/deploy.yml', 'utf8')).not.toContain('SHOW_DRAFTS');
+});
+
+test('typeLabel', () => {
+  expect(typeLabel('learning-design')).toBe('Learning design');
+  expect(typeLabel('edtech')).toBe('EdTech');
+});
+
+test('periodLabel', () => {
+  expect(periodLabel({ start: '2023-05', end: '2023-09' })).toBe('May to Sep 2023');
+  expect(periodLabel({ start: '2024-12', end: '2025-08' })).toBe('Dec 2024 to Aug 2025');
+  expect(periodLabel({ start: '2022-07', end: 'present' })).toBe('Jul 2022 to present');
+  expect(periodLabel({ start: '2023', end: '2024' })).toBe('2023 to 2024');
+  expect(periodLabel({ start: '2024', end: '2024' })).toBe('2024');
+  expect(periodLabel({ start: '2024-09', end: '2024-09' })).toBe('Sep 2024');
 });

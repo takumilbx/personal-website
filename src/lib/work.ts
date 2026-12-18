@@ -40,3 +40,36 @@ export function workLinks(dir: string, drafts: boolean, base: string): Record<st
   }
   return out;
 }
+
+const TYPES: Record<string, string> = {
+  research: 'Research',
+  policy: 'Policy',
+  edtech: 'EdTech',
+  'learning-design': 'Learning design',
+  interpreting: 'Interpreting',
+  media: 'Media',
+};
+
+/** The display name of a case-study type, e.g. "learning-design" → "Learning design". */
+export function typeLabel(type: string): string {
+  return TYPES[type] ?? type;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** A period as words: "2023-05" to "2023-09" → "May to Sep 2023"; "2022-07" to "present" → "Jul 2022 to present". */
+export function periodLabel({ start, end }: { start: string; end: string }): string {
+  const parse = (s: string) => {
+    const m = /^(\d{4})(?:-(\d{2}))?$/.exec(s);
+    return m ? { year: m[1], month: m[2] ? MONTHS[Number(m[2]) - 1] : '' } : null;
+  };
+  const words = (s: string) => {
+    const p = parse(s);
+    return p ? [p.month, p.year].filter(Boolean).join(' ') : s;
+  };
+  if (start === end) return words(start);
+  const a = parse(start);
+  const b = parse(end);
+  if (a && b && a.year === b.year) return a.month && b.month ? `${a.month} to ${b.month} ${a.year}` : a.year;
+  return `${words(start)} to ${words(end)}`;
+}

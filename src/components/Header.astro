@@ -14,12 +14,13 @@ const here = Astro.url.pathname;
       <ul class="flex gap-x-6 sm:gap-x-8">
         {nav.map((item) => {
           const href = withBase(item.href);
-          const current = here.startsWith(href);
+          // The page itself is the current page; a deeper page under it is in the current section.
+          const current = here === href ? 'page' : here.startsWith(href) ? 'true' : undefined;
           return (
             <li>
               <a
                 href={href}
-                aria-current={current ? 'page' : undefined}
+                aria-current={current}
                 class:list={['inline-block py-1 text-[15px]', current ? 'text-cream' : 'text-muted']}
               >{item.label}</a>
             </li>
