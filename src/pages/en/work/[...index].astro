@@ -16,7 +16,7 @@ const entries = (await visibleWork()).map((e) => ({
   meta: [typeLabel(e.data.type), e.data.org, periodLabel(e.data.period)],
   title: e.data.title,
   number: e.data.headlineNumber,
-  cover: optionalImage(`work/${e.data.slug}/1.jpg`),
+  cover: optionalImage(`work/${e.data.slug}/1`),
 }));
 ---
 <Page title="Work" description="Case studies from policy, research, EdTech, learning design, and interpreting work between Thailand and Japan.">

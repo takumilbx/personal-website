@@ -16,7 +16,10 @@ const home = readYaml<Home>('pages/en/home.yaml');
 const site = loadSite();
 const nav = navItems(site, (await visibleWork()).length > 0);
 const page = (key: string) => nav.filter((n) => n.key === key).map((n) => ({ label: n.label, href: withBase(n.href), external: false }));
+const PLACED = ['TikTok', 'Instagram', 'LinkedIn'];
 const social = (label: string) => site.social.filter((s) => s.label === label).map((s) => ({ ...s, external: true }));
+// Any other social link (YouTube, X, ...) follows the named ones, in the order site.yaml gives.
+const otherSocial = site.social.filter((s) => !PLACED.includes(s.label)).map((s) => ({ ...s, external: true }));
 
 const buttons = [
   ...(site.latestVideo ? [{ label: 'Latest video', href: site.latestVideo, external: true }] : []),
@@ -25,6 +28,7 @@ const buttons = [
   ...page('work'),
   ...social('Instagram'),
   ...social('LinkedIn'),
+  ...otherSocial,
   ...page('contact'),
 ];
 ---

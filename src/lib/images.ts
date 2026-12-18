@@ -2,8 +2,15 @@ import type { ImageMetadata } from 'astro';
 
 const PREFIX = '../assets/images/';
 
+/** The picture types the site loads, tried in this order when a path names no extension. */
+export const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'avif'];
+
 // Every photograph under src/assets/images, keyed by its path below that folder, e.g. "home/portrait.png".
-const modules = import.meta.glob<{ default: ImageMetadata }>('../assets/images/**/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+// The extensions are listed in both cases because a phone or camera often saves ".JPG".
+const modules = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/images/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true },
+);
 const images: Record<string, ImageMetadata> = Object.fromEntries(
   Object.entries(modules).map(([file, mod]) => [file.slice(PREFIX.length), mod.default]),
 );
@@ -19,7 +26,18 @@ export function image(path: string): ImageMetadata {
   return pick(images, path);
 }
 
-/** The image at `path`, or null when the path is empty or names no file. */
-export function optionalImage(path: string): ImageMetadata | null {
-  return path && Object.hasOwn(images, path) ? images[path] : null;
+/** The entry for `stem` with the first extension that exists, in lower or upper case, or null. */
+export function findImage<T>(map: Record<string, T>, stem: string): T | null {
+  if (!stem) return null;
+  for (const ext of EXTENSIONS)
+    for (const name of [`${stem}.${ext}`, `${stem}.${ext.toUpperCase()}`]) if (Object.hasOwn(map, name)) return map[name];
+  return null;
+}
+
+/**
+ * The image at `stem`, a path relative to src/assets/images without its extension (for example
+ * "videos/7231" for videos/7231.png), or null when there is none.
+ */
+export function optionalImage(stem: string): ImageMetadata | null {
+  return findImage(images, stem);
 }

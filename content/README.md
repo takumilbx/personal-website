@@ -58,9 +58,9 @@ While no case study is `published`, there is no Work page, no Work link, no Work
 ## How to add things
 
 - **A case study:** copy `_templates/case-study.md` to `work/en/<slug>.md`. Keep the six sections. Fill the frontmatter, then set `status: published` when you are ready.
-- **A case study's pictures:** save up to three as `src/assets/images/work/<slug>/1.jpg`, `2.jpg` and `3.jpg`. Each is optional. `1.jpg` is also the cover on the Work index. Without pictures the page shows text only. The `cover:` line in the frontmatter is not used.
-- **A video thumbnail:** save it as `src/assets/images/videos/<video id>.jpg`, where the id is the video's `id` in `data/videos.yaml` (the number at the end of its TikTok address). It is optional: a video without one shows as a text card on the Creator page.
-- **A timeline event:** add an entry to `data/timeline.yaml`. The date must be `YYYY` or `YYYY-MM`; an entry with any other date is skipped. An entry links to a case study only when `link:` is that case study's slug and it is published, or a full web address.
+- **A case study's pictures:** save up to three as `src/assets/images/work/<slug>/1.jpg`, `2.jpg` and `3.jpg` (PNG, WebP and AVIF work too, as `1.png` and so on). Each is optional. `1` is also the cover on the Work index. Without pictures the page shows text only. The `cover:` line in the frontmatter is not used. A folder under `work/` whose name is not a case study's slug stops the build with a message naming it.
+- **A video thumbnail:** save it as `src/assets/images/videos/<video id>.jpg` (or `.png`, `.webp`, `.avif`), where the id is the video's `id` in `data/videos.yaml` (the number at the end of its TikTok address). It is optional: a video without one shows as a text card on the Creator page. A picture in `videos/` whose name is no video's id stops the build with a message naming it.
+- **A timeline event:** add an entry to `data/timeline.yaml`, anywhere in the list: the About page sorts the timeline newest first. The date is `"YYYY"` or `"YYYY-MM"` (a full `"YYYY-MM-DD"` also works and shows its year); an entry with any other date is skipped. An entry links to a case study only when `link:` is that case study's slug and it is published, or a full web address. Leave `link: ""` for none.
 - **A video or collaboration:** add an entry to `data/videos.yaml` or `data/collabs.yaml`.
 - **Creator statistics:** paste the figures from a TikTok analytics export into `data/creator-stats.yaml` and set `asOf`. Leave a field empty rather than estimate it.
 - **Home page copy:** edit `pages/en/home.yaml`. **About copy:** `pages/en/about.yaml`. **Creator copy:** `pages/en/creator.yaml`.
@@ -69,5 +69,5 @@ While no case study is `published`, there is no Work page, no Work link, no Work
 ## Naming
 
 - Slugs: lowercase letters, digits and hyphens, no dates. `broadband-school`, not `2024-broadband-school`.
-- Dates: `YYYY-MM-DD`. Month precision is fine for periods: `YYYY-MM`. Ongoing work: `end: present`.
-- Images: JPG, under `src/assets/images/`. The build checks them and resizes them; a path that names no file stops the build for required images and is skipped for optional ones.
+- Dates: `YYYY-MM` (or `YYYY` when the month is not known), in quotes. Timeline dates may also be `YYYY-MM-DD`. Ongoing work: `end: present`.
+- Images: JPG, PNG, WebP or AVIF (`.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`, in lower or upper case), under `src/assets/images/`. Other types, such as HEIC or GIF, are not read. The build checks them and resizes them; a path that names no file stops the build for required images and is skipped for optional ones.

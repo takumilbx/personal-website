@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 import { expectNoAxeViolations, publishedSlugs, transferKB } from './helpers';
 
-const site = load(readFileSync('content/site.yaml', 'utf8')) as { name: string; latestVideo: string };
+const site = load(readFileSync('content/site.yaml', 'utf8')) as { name: string; latestVideo: string; social: { label: string }[] };
+const socials = site.social.map((s) => s.label);
+const named = (label: string) => (socials.includes(label) ? [label] : []);
+const others = socials.filter((l) => !['TikTok', 'Instagram', 'LinkedIn'].includes(l));
 
 test('buttons', async ({ page }) => {
   await page.goto('/en/links/');
@@ -11,7 +14,7 @@ test('buttons', async ({ page }) => {
   const labels = (await buttons.allTextContents()).map((l) => l.trim());
   const work = publishedSlugs().length ? ['Work'] : [];
   const latest = site.latestVideo ? ['Latest video'] : [];
-  expect(labels).toEqual([...latest, 'TikTok', 'Creator', ...work, 'Instagram', 'LinkedIn', 'Contact']);
+  expect(labels).toEqual([...latest, ...named('TikTok'), 'Creator', ...work, ...named('Instagram'), ...named('LinkedIn'), ...others, 'Contact']);
   if (!site.latestVideo) expect(labels).not.toContain('Latest video');
   for (const b of await buttons.all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
 });

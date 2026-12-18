@@ -1,6 +1,6 @@
-# Rendered on /about. Newest first. location: TH | JP | INTL
+# Rendered on /about, newest first (the site sorts by date). location: TH | JP | INTL
 #
-# - date: YYYY-MM
+# - date: "YYYY-MM"     # or "YYYY"; a full "YYYY-MM-DD" is shown by its year
 #   title: ""
 #   description: ""    # one line
 #   location: TH

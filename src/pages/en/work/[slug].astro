@@ -23,9 +23,9 @@ const facts = [
   { label: 'Organisation', value: d.org },
 ];
 
-// Up to three photographs, by convention work/<slug>/1.jpg to 3.jpg; any of them may be missing.
+// Up to three photographs, by convention work/<slug>/1.jpg to 3.jpg (or .png, .webp and the like); any of them may be missing.
 const photos = [1, 2, 3].flatMap((n) => {
-  const src = optionalImage(`work/${d.slug}/${n}.jpg`);
+  const src = optionalImage(`work/${d.slug}/${n}`);
   return src ? [src] : [];
 });
 ---

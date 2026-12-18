@@ -11,7 +11,7 @@ const here = Astro.url.pathname;
   <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-8">
     <a href={withBase('/en/')} class="py-1 text-[17px] font-medium tracking-[-0.01em]">{site.name}</a>
     <nav aria-label="Site">
-      <ul class="flex gap-x-6 sm:gap-x-8">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 sm:gap-x-8">
         {nav.map((item) => {
           const href = withBase(item.href);
           // The page itself is the current page; a deeper page under it is in the current section.

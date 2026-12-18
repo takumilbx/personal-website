@@ -36,7 +36,7 @@ Blocks: pictures on the Creator page. Without them each video shows as a text ca
 
 Blocks: the figures row on Creator. The current ones are from April 2026.
 
-- [ ] Export TikTok analytics, then update `content/data/creator-stats.yaml`: the numbers under `overview:` and `asOf:` (for example `"2026-12"`). Leave a field empty rather than estimate it.
+- [ ] Export TikTok analytics, then update `content/data/creator-stats.yaml`: under `overview:`, the four keys the page reads, `followers`, `likes`, `videosCount` and `formatLength`; and `asOf:`, the month you read them, written `"YYYY-MM"` (for example `"2026-12"`). The look-alike keys (`followersCount`, `likesCount`, everything under `platforms:`) are not read, so changing them changes nothing on the page. Leave a figure empty rather than estimate it: the page then leaves that figure out. An `asOf` in any other shape stops the build with a message saying so.
 
 ## 6. Domain, hosting, analytics, YouTube and X
 

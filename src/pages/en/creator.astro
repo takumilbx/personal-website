@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import Page from '../../layouts/Page.astro';
 import { readYaml } from '../../lib/content';
+import { asOfLabel, figures } from '../../lib/creator';
 import { image, optionalImage } from '../../lib/images';
 import { withBase } from '../../lib/url';
 
@@ -15,30 +16,23 @@ interface Video { id: string; title: string; tag: string; genre: string; likes: 
 interface Collab { brand: string; campaign: string; date: string; deliverables: string; result: string; url?: string }
 interface Stats {
   asOf: string;
-  overview: { followers: string; likes: string; videosCount: number; formatLength: string; bio: string; reachFocus: string };
+  overview: { followers?: string; likes?: string; videosCount?: number; formatLength?: string; bio: string; reachFocus: string };
 }
 
 const creator = readYaml<Creator>('pages/en/creator.yaml');
 const { videos } = readYaml<{ videos: Video[] }>('data/videos.yaml');
 const { collabs } = readYaml<{ collabs: Collab[] }>('data/collabs.yaml');
-const { asOf, overview } = readYaml<Stats>('data/creator-stats.yaml');
+const stats = readYaml<Stats>('data/creator-stats.yaml');
+const { overview } = stats;
 
-// "2026-04" reads "April 2026". Month names are spelled here so the result never depends on the build machine's locale.
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const [year, month] = asOf.split('-');
-const asOfLabel = `As of ${MONTHS[Number(month) - 1]} ${year}`;
+// The figures row shows only the figures that have a value; a bad asOf stops the build.
+const asOf = asOfLabel(stats.asOf);
+const figureRow = figures(overview);
 
-const figures = [
-  { label: 'Followers', value: overview.followers },
-  { label: 'Likes', value: overview.likes },
-  { label: 'Videos', value: String(overview.videosCount) },
-  { label: 'Format', value: overview.formatLength },
-];
-
-// A thumbnail is read by convention from src/assets/images/videos/<id>.jpg; without one the card is text only.
+// A thumbnail is read by convention from src/assets/images/videos/<id>.jpg (or .png, .webp and the like); without one the card is text only.
 const genres = creator.genres.map((g) => ({
   ...g,
-  videos: videos.filter((v) => v.genre === g.name).map((v) => ({ ...v, thumbnail: optionalImage(`videos/${v.id}.jpg`) })),
+  videos: videos.filter((v) => v.genre === g.name).map((v) => ({ ...v, thumbnail: optionalImage(`videos/${v.id}`) })),
 }));
 
 const isThai = (text: string) => /[\u0E00-\u0E7F]/.test(text);
@@ -52,14 +46,14 @@ const h2 = 'text-[1.75rem] leading-[1.2] font-medium tracking-[-0.02em] sm:text-
 
   <div data-figures class="mt-16 sm:mt-20">
     <dl class="grid grid-cols-2 gap-x-6 sm:grid-cols-4 sm:gap-x-10">
-      {figures.map((f) => (
+      {figureRow.map((f) => (
         <div class="rule flex flex-col-reverse justify-end pt-4 pb-6">
           <dt class="label mt-1">{f.label}</dt>
           <dd class="text-[clamp(2rem,5vw,3.5rem)] leading-[1.05] font-medium tracking-[-0.03em] whitespace-nowrap">{f.value}</dd>
         </div>
       ))}
     </dl>
-    <p class="label rule pt-4">{asOfLabel}</p>
+    <p class="label rule pt-4">{asOf}</p>
   </div>
 
   <section data-videos class="mt-24 sm:mt-32" aria-labelledby="videos">

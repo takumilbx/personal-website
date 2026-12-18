@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { contentYaml, expectNoAxeViolations } from './helpers';
 
 const ROUTE = '/en/creator/';
@@ -21,6 +21,10 @@ const figures = [
   { label: 'Format', value: filled(overview.formatLength) },
 ].filter((f) => f.value !== '');
 const videosOf = (genre: string) => videos.filter((v) => v.genre === genre);
+/** The ids that have a thumbnail picture, in any type the site loads. */
+const thumbnails = existsSync('src/assets/images/videos')
+  ? readdirSync('src/assets/images/videos').filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f)).map((f) => f.replace(/\.[^.]+$/, ''))
+  : [];
 
 test('figures carry their date and come from the data file', async ({ page }) => {
   await page.goto(ROUTE);
@@ -64,7 +68,7 @@ test('a video without a thumbnail is a text card', async ({ page }) => {
   for (const v of genres.flatMap((g) => videosOf(g.name))) {
     const card = page.locator(`[data-video="${v.id}"]`);
     await expect(card, v.id).toHaveCount(1);
-    await expect(card.locator('img'), v.id).toHaveCount(existsSync(`src/assets/images/videos/${v.id}.jpg`) ? 1 : 0);
+    await expect(card.locator('img'), v.id).toHaveCount(thumbnails.includes(v.id) ? 1 : 0);
     await expect(card, v.id).toContainText(v.title);
     await expect(card, v.id).toContainText(v.likes);
     await expect(card.locator('a'), v.id).toHaveAttribute('href', v.url);
