@@ -41,6 +41,13 @@ test('desktop: the whole page fits one screen', async ({ page }, testInfo) => {
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900);
 });
 
+test('desktop: the whole page fits one screen with three doors', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop');
+  await page.goto('http://localhost:4323/en/');
+  await expect(page.locator('[data-doors] a')).toHaveCount(3);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900);
+});
+
 test('phone: the hero photo fills the first screen', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone');
   await page.goto('/en/');

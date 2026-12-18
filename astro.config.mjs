@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeClean from './src/lib/rehype-clean.ts';
 import { showDrafts, workLinks } from './src/lib/work.ts';
@@ -14,6 +15,8 @@ export default defineConfig({
   site: process.env.SITE_URL || 'http://localhost:4321',
   base: process.env.SITE_BASE || '/',
   output: 'static',
+  // The root page only forwards to /en/, so it stays out of the sitemap. The 404 page is left out by the integration.
+  integrations: [sitemap({ filter: (page) => new URL(page).pathname !== `${base}/` })],
   markdown: {
     processor: unified({ rehypePlugins: [[rehypeClean, { links: workLinks('content/work/en', showDrafts(process.env), base) }]] }),
   },

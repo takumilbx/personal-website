@@ -3,9 +3,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { ALWAYS, allSlugs, htmlFiles, publishedSlugs } from './helpers';
 
 test('only published case studies are built', () => {
-  for (const slug of allSlugs())
-    expect(existsSync(`dist/en/work/${slug}/index.html`), slug).toBe(publishedSlugs().includes(slug));
-  expect(existsSync('dist/en/work/index.html')).toBe(publishedSlugs().length > 0);
+  for (const dir of ['dist', 'dist-base']) {
+    for (const slug of allSlugs())
+      expect(existsSync(`${dir}/en/work/${slug}/index.html`), `${dir} ${slug}`).toBe(publishedSlugs().includes(slug));
+    expect(existsSync(`${dir}/en/work/index.html`), dir).toBe(publishedSlugs().length > 0);
+  }
 });
 
 test('no owner note and no comment in any public page', () => {
