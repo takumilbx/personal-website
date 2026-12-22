@@ -76,6 +76,56 @@ test('links show a visible focus ring', async ({ page }) => {
   expect(outline).toEqual({ tag: 'A', style: 'solid', width: '2px' });
 });
 
+for (const route of ['/en/', '/en/about/', '/en/creator/', '/en/contact/']) {
+  test(`header and footer links are easy to tap on ${route}`, async ({ page }) => {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    // A finger needs about 44px. Each link must be that tall, and the top and bottom of its box must
+    // really belong to it, so no neighbour or later section takes the tap.
+    const links = await page.locator('header a, footer a').evaluateAll((els) => els.map((el) => {
+      el.scrollIntoView({ block: 'center' });
+      const b = el.getBoundingClientRect();
+      const owns = (y: number) => el.contains(document.elementFromPoint(b.left + b.width / 2, y));
+      return { text: el.textContent!.trim(), height: Math.round(b.height), top: owns(b.top + 2), bottom: owns(b.bottom - 2) };
+    }));
+    expect(links.length).toBeGreaterThan(3);
+    for (const l of links) {
+      expect(l.height, l.text).toBeGreaterThanOrEqual(44);
+      expect({ top: l.top, bottom: l.bottom }, l.text).toEqual({ top: true, bottom: true });
+    }
+  });
+}
+
+test('a pressed link answers at once', async ({ page }) => {
+  await page.goto('/en/contact/');
+  // The browser's own tap flash is turned off, so the styles must dim a link while it is held down.
+  const pressed = await page.evaluate(() => {
+    const found: string[] = [];
+    const walk = (rules: CSSRuleList) => {
+      for (const r of rules) {
+        if (r instanceof CSSStyleRule && /(^|,)\s*a:active/.test(r.selectorText) && Number(r.style.opacity) < 1) found.push(r.selectorText);
+        if ('cssRules' in r) walk((r as CSSGroupingRule).cssRules);
+      }
+    };
+    for (const sheet of document.styleSheets) walk(sheet.cssRules);
+    return found;
+  });
+  expect(pressed.length).toBeGreaterThan(0);
+});
+
+test('headings balance their lines and paragraphs avoid a lone last word', async ({ page }) => {
+  await page.goto('/en/about/');
+  const wraps = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((el) => getComputedStyle(el).textWrap));
+  for (const sel of ['main h1', 'main h2', 'main h3']) {
+    const got = await wraps(sel);
+    expect(got.length, sel).toBeGreaterThan(0);
+    for (const w of got) expect(w, sel).toContain('balance');
+  }
+  const paragraphs = await wraps('main p');
+  expect(paragraphs.length).toBeGreaterThan(5);
+  for (const w of paragraphs) expect(w).toContain('pretty');
+});
+
 test('contact shows an email link exactly when site.yaml has an address', async ({ page }) => {
   const email = (site.contact?.email ?? '').trim();
   await page.goto('/en/contact/');

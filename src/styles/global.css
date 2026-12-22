@@ -44,6 +44,12 @@
   @media (hover: hover) {
     a:hover { opacity: 0.6; }
   }
+  /* The browser's tap flash is off above, so a held link dims instead. */
+  a:active { opacity: 0.5; }
+
+  /* Headings share their words evenly across lines; running text avoids a lone last word. */
+  h1, h2, h3 { text-wrap: balance; }
+  p, li, dd, blockquote { text-wrap: pretty; }
 }
 
 @layer components {
@@ -106,5 +112,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .fade-up { animation: fade-up 600ms var(--ease-out-quint) both; }
   a { transition: opacity 200ms ease; }
+  a:active { transition-duration: 0ms; }
   @view-transition { navigation: auto; }
 }
