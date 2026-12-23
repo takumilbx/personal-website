@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Takumi Oshiyama: home scroll story prototype</title>
+<style>
+@font-face{font-family:"Geist";src:url(@@F:Geist.ttf@@);font-weight:100 900}
+@font-face{font-family:"Geist Mono";src:url(@@F:GeistMono.ttf@@);font-weight:100 900}
+:root{--bg:#f2f3f5;--fg:#0d0f14;--muted:#586072;--accent:#2445e6;--on-accent:#f2f3f5;--line:rgba(13,15,20,.16);
+  --ease-out:cubic-bezier(0.23,1,0.32,1)}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0e13;--fg:#eceef2;--muted:#9aa2b3;--accent:#7f95ff;--on-accent:#0c0e13;--line:rgba(236,238,242,.2)}}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:"Geist",system-ui,sans-serif;font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+nav{position:fixed;z-index:30;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;height:72px;padding:0 6vw;font-size:15px;font-weight:500}
+nav .logo{font-weight:600;font-size:17px;letter-spacing:-.01em}
+nav ul{display:flex;gap:32px;list-style:none;padding:0;color:var(--muted)}
+nav li a{display:inline-block;padding:12px 0;transition:color .2s ease}
+@media (hover:hover) and (pointer:fine){nav li a:hover{color:var(--fg)}}
+
+.btn{display:inline-flex;align-items:center;height:52px;padding:0 24px;border-radius:8px;font-weight:600;font-size:16px;background:var(--accent);color:var(--on-accent);transition:transform .16s var(--ease-out)}
+.btn.ghost{background:none;color:var(--fg);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:active{transform:scale(.97)}
+.tlink{font-weight:600;font-size:16px;border-bottom:1.5px solid var(--line);padding-bottom:3px;transition:border-color .2s ease}
+@media (hover:hover) and (pointer:fine){.tlink:hover{border-color:var(--fg)}}
+
+h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1.03;text-wrap:balance}
+h1{font-size:clamp(52px,8.6vw,136px);letter-spacing:-.05em;line-height:.94}
+h2{font-size:clamp(34px,4.3vw,66px)}
+.body{font-size:clamp(17px,1.35vw,20px);color:var(--muted);max-width:30em;margin-top:1.3em}
+.cap{font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;color:var(--muted);margin-top:1.6em}
+.num{display:block;font-size:clamp(64px,9vw,140px);letter-spacing:-.05em;line-height:.95;font-variant-numeric:tabular-nums;margin-bottom:.12em}
+.stats{display:flex;gap:48px;margin-top:2.2em}
+.stat b{display:block;font-weight:600;font-size:clamp(40px,4.6vw,72px);letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:16px}
+.row{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:2.4em}
+
+.doors{list-style:none;padding:0}
+.doors li+li{border-top:1px solid var(--line)}
+.doors a{display:block;padding:18px 0}
+.doors b{display:block;font-weight:600;font-size:clamp(28px,3.1vw,46px);letter-spacing:-.03em;line-height:1.1}
+.doors span{display:block;color:var(--muted);font-size:clamp(16px,1.25vw,19px);margin-top:4px}
+.more{margin-top:1.7em}
+
+/* plain reading layout (no script, or reduced motion) */
+#viz{display:none}
+.sc{padding:14vh 6vw;border-top:1px solid var(--line)}
+.sc.hero{padding-top:24vh;border-top:0}
+.hero .body{color:var(--fg)}
+
+/* motion layout: one pinned stage */
+.motion #story{height:1000vh}
+.motion .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.motion #viz{display:block;position:absolute;inset:0;width:100%;height:100%}
+.motion .sc{position:absolute;inset:0;padding:0;border:0;visibility:hidden;opacity:0}
+.motion .sc.hero{visibility:visible;opacity:1}
+.motion .in{position:absolute;inset:0;padding:0 6vw;display:flex;flex-direction:column;justify-content:center}
+.motion .hero .in{justify-content:flex-end;padding-bottom:8svh}
+.motion .top .in{justify-content:flex-start;padding-top:15svh}
+.motion .top h2{max-width:17em}
+.motion .asp{position:absolute;left:6vw;right:6vw;top:15svh;visibility:hidden;opacity:0}
+.motion .asp+.asp{margin-top:0}
+.motion .room .in>*{max-width:38vw}
+.motion .screen .in{padding-left:52vw}
+.motion .screen .in>*{max-width:40vw}
+.motion .end .in>*{max-width:48vw}
+.motion .pb{opacity:.2}
+.motion .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.1em .04em .16em;margin:-.1em -.04em -.16em}
+.motion .w>span{display:inline-block}
+
+@media (max-aspect-ratio:1/1){
+  nav{padding:0 5vw;height:64px}
+  nav li:not(:last-child){display:none}
+  h1{font-size:14.5vw}
+  h2{font-size:8.2vw}
+  .num{font-size:19vw}
+  .stats{gap:32px;margin-top:1.6em}
+  .body{margin-top:1em}
+  .cap{margin-top:1.1em}
+  .row{gap:16px;margin-top:1.8em}
+  .btn{height:50px;padding:0 20px}
+  .motion .in{padding:11svh 5vw 0;justify-content:flex-start}
+  .motion .hero .in{padding:0 5vw 6svh;justify-content:flex-end}
+  .motion .top .in{padding-top:11svh}
+  .motion .asp{left:5vw;right:5vw;top:11svh}
+  .motion .room .in>*,.motion .screen .in>*,.motion .end .in>*{max-width:none}
+  .motion .screen .in{padding-left:5vw}
+  .motion .end .in{justify-content:flex-end;padding-bottom:7svh}
+  .doors b{font-size:7vw}
+}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#">Takumi Oshiyama</a>
+  <ul><li><a href="#">Research</a></li><li><a href="#">Work</a></li><li><a href="#">Creator</a></li><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+</nav>
+
+<main id="story">
+<div class="stage">
+  <canvas id="viz" aria-hidden="true"></canvas>
+
+  <section class="sc hero"><div class="in">
+    <h1>Takumi Oshiyama</h1>
+    <p class="body">I work on how people learn and who gets the chance to.</p>
+  </div></section>
+
+  <section class="sc top gap"><div class="in">
+    <h2 data-split>A lot of good teaching never reaches the people it was made for.</h2>
+  </div></section>
+
+  <section class="sc top aim"><div class="in">
+    <h2 data-split>My work is helping it get there.</h2>
+  </div></section>
+
+  <section class="sc room"><div class="in">
+    <h2 data-split>In classrooms, I study how teachers really use technology.</h2>
+    <p class="body rise">My master’s research at the University of Tokyo compares experienced teachers in Japan and Bangkok.</p>
+    <p class="more rise"><a class="tlink" href="#">Read the research</a></p>
+  </div></section>
+
+  <section class="sc screen"><div class="in">
+    <h2 data-split>On a phone screen, I explain Japan to Thai viewers.</h2>
+    <p class="body rise">As @takumyi I make videos about Japanese music, anime, language and society.</p>
+    <p class="more rise"><a class="tlink" href="#">See the videos</a></p>
+  </div></section>
+
+  <section class="sc top market"><div class="in">
+    <h2 data-split>In business, I help learning tools reach schools in new countries.</h2>
+    <p class="body rise">I work on the commercial side of education technology, where a product meets a real school system.</p>
+    <p class="more rise"><a class="tlink" href="#">See the work</a></p>
+  </div></section>
+
+  <section class="sc end"><div class="in">
+    <h2 data-split>If you are working on the same problem, I would like to hear from you.</h2>
+    <div class="row">
+      <a class="btn rise" href="#">Contact</a>
+      <a class="tlink rise" href="https://linkedin.com/in/takumioshiyama">LinkedIn</a>
+      <a class="tlink rise" href="https://www.instagram.com/takumyi">Instagram</a>
+      <a class="tlink rise" href="https://www.tiktok.com/@takumyi">TikTok</a>
+    </div>
+  </div></section>
+</div>
+</main>
+
+<script>@@JS:gsap/dist/gsap.min.js@@</script>
+<script>@@JS:gsap/dist/ScrollTrigger.min.js@@</script>
+<script>@@JS:gsap/dist/CustomEase.min.js@@</script>
+<script>@@JS:lenis/dist/lenis.min.js@@</script>
+<script>
+(() => {
+  const root = document.documentElement;
+  if (!window.gsap || !window.ScrollTrigger || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.add('motion');
+  gsap.registerPlugin(ScrollTrigger, CustomEase);
+  CustomEase.create('out', '0.23,1,0.32,1');
+  gsap.defaults({ ease: 'out' });
+
+  if (window.Lenis) {
+    const lenis = new Lenis({ lerp: 0.11 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+
+  // Headline words rise from behind a mask; the full sentence stays readable to screen readers.
+  $$('[data-split]').forEach(el => {
+    const t = el.textContent.trim();
+    el.innerHTML = `<span class="sr">${t}</span>` + t.split(/\s+/).map(w => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+  });
+
+  /* ---------------- One field of dots that takes a new shape for each part of the story ---------------- */
+  const N = 9000;
+  const stage = $('.stage'), cv = $('#viz'), ctx = cv.getContext('2d');
+  const st = { f: 0 };
+  let W = 0, H = 0, dpr = 1, tall = false, forms = [], L = {}, col = {}, dirty = true;
+
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const R = rng(20261222);
+  const gx = new Float32Array(N), gy = new Float32Array(N), ru = new Float32Array(N), rv = new Float32Array(N), delay = new Float32Array(N), phase = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const u = Math.max(R(), 1e-6), v = R(), m = Math.sqrt(-2 * Math.log(u));
+    gx[i] = m * Math.cos(6.2832 * v); gy[i] = m * Math.sin(6.2832 * v);
+    ru[i] = R(); rv[i] = R(); delay[i] = R(); phase[i] = R() * 6.2832;
+  }
+  const thread = i => i % 14 === 13;
+
+  function colours() {
+    const cs = getComputedStyle(root);
+    col = { fg: cs.getPropertyValue('--fg').trim(), accent: cs.getPropertyValue('--accent').trim(), muted: cs.getPropertyValue('--muted').trim() };
+    dirty = true;
+  }
+  const form = () => ({ x: new Float32Array(N), y: new Float32Array(N), s: new Float32Array(N), a: new Float32Array(N), c: new Uint8Array(N), fl: null });
+
+  function build() {
+    W = stage.clientWidth; H = stage.clientHeight; tall = W < H;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    forms = [];
+    const S = tall ? 1.4 : 1.7;
+    const cloud = (cx, cy, sx, sy) => { const f = form(); for (let i = 0; i < N; i++) { f.x[i] = cx * W + gx[i] * sx * W; f.y[i] = cy * H + gy[i] * sy * H; f.s[i] = S; f.a[i] = .5; } return f; };
+    const disc = (f, i, cx, cy, r, s, a, c) => { const rr = r * Math.sqrt(ru[i]), an = rv[i] * 6.2832; f.x[i] = cx + rr * Math.cos(an); f.y[i] = cy + rr * Math.sin(an); f.s[i] = s; f.a[i] = a; f.c[i] = c; };
+    const under = { x: .06 * W, y: .52 * H, w: .88 * W, h: .40 * H };                         // the lower part of a phone screen
+    const right = tall ? under : { x: .54 * W, y: .17 * H, w: .40 * W, h: .68 * H };
+    const left = tall ? under : { x: .07 * W, y: .15 * H, w: .38 * W, h: .72 * H };
+    const low = tall ? { x: .06 * W, y: .38 * H, w: .88 * W, h: .54 * H } : { x: .06 * W, y: .40 * H, w: .88 * W, h: .50 * H };
+    const wide = tall ? under : { x: .06 * W, y: .52 * H, w: .88 * W, h: .40 * H };
+
+    // 0: a loose cloud behind the name.
+    forms.push(tall ? cloud(.56, .33, .27, .13) : cloud(.70, .42, .165, .21));
+
+    // 1: a wide field of people, and good teaching in one small part of it.
+    // 2: the same field, with the teaching spreading outwards until it reaches everyone.
+    { const f1 = form(), f2 = form(), cx = low.x + low.w * (tall ? .5 : .22), cy = low.y + low.h * .5, r0 = Math.min(low.w, low.h) * (tall ? .16 : .2);
+      const far = Math.hypot(Math.max(cx - low.x, low.x + low.w - cx), low.h / 2);
+      f2.dl = new Float32Array(N); f2.sp = 2.2;
+      for (let i = 0; i < N; i++) { const x = low.x + ru[i] * low.w, y = low.y + rv[i] * low.h, d = Math.hypot(x - cx, y - cy), inside = d < r0;
+        f1.x[i] = f2.x[i] = x; f1.y[i] = f2.y[i] = y; f1.s[i] = f2.s[i] = S;
+        f1.a[i] = inside ? .95 : .34; f1.c[i] = inside ? 1 : 0; f2.a[i] = .8; f2.c[i] = 1; f2.dl[i] = Math.min(1, d / far); }
+      forms.push(f1, f2); }
+
+    // 3: a classroom of thirty seats, each with a student and a device.
+    { const f = form(), b = right, cols = tall ? 6 : 6, rows = 5, cw = b.w / cols, ch = b.h / rows, rs = Math.min(cw, ch) * .27;
+      for (let i = 0; i < N; i++) { const k = i % 30, cx = b.x + (k % cols + .5) * cw, cy = b.y + (Math.floor(k / cols) + .5) * ch;
+        if (Math.floor(i / 30) % 8 === 7) { f.x[i] = cx + rs * .55 + ru[i] * rs * .8; f.y[i] = cy + rs * .35 + rv[i] * rs * .8; f.s[i] = S; f.a[i] = .95; f.c[i] = 1; }
+        else disc(f, i, cx - rs * .25, cy - rs * .2, rs, S, .65, 0); }
+      forms.push(f); }
+
+    // 4: a phone held upright, with a video ready to play.
+    { const f = form(), b = left, fh = Math.min(b.h, b.w * .9 * 16 / 9), fw = fh * 9 / 16, x0 = b.x + (b.w - fw) / 2, y0 = b.y + (b.h - fh) / 2;
+      const rad = fw * .13, th = Math.max(4, fw * .04), sx = fw - 2 * rad, sy = fh - 2 * rad, q = Math.PI * rad / 2, P = 2 * sx + 2 * sy + 4 * q;
+      const arc = (ox, oy, a) => [ox + Math.cos(a) * rad, oy + Math.sin(a) * rad, -Math.cos(a), -Math.sin(a)];
+      const edge = u => { let d = u * P;
+        if (d < sx) return [x0 + rad + d, y0, 0, 1]; d -= sx;
+        if (d < q) return arc(x0 + fw - rad, y0 + rad, -Math.PI / 2 + d / rad); d -= q;
+        if (d < sy) return [x0 + fw, y0 + rad + d, -1, 0]; d -= sy;
+        if (d < q) return arc(x0 + fw - rad, y0 + fh - rad, d / rad); d -= q;
+        if (d < sx) return [x0 + fw - rad - d, y0 + fh, 0, -1]; d -= sx;
+        if (d < q) return arc(x0 + rad, y0 + fh - rad, Math.PI / 2 + d / rad); d -= q;
+        if (d < sy) return [x0, y0 + fh - rad - d, 1, 0]; d -= sy;
+        return arc(x0 + rad, y0 + rad, Math.PI + d / rad); };
+      const cx = x0 + fw / 2, cy = y0 + fh / 2, t = fw * .36;
+      for (let i = 0; i < N; i++) {
+        if (i % 10 < 6) { const p = edge(ru[i]), k = rv[i] * th; f.x[i] = p[0] + p[2] * k; f.y[i] = p[1] + p[3] * k; f.s[i] = S; f.a[i] = .8; }
+        else { let a = ru[i], c = rv[i]; if (a + c > 1) { a = 1 - a; c = 1 - c; }
+          f.x[i] = cx - t * .38 + c * t * .9; f.y[i] = cy - t * .5 + a * t + c * t * .5; f.s[i] = S; f.a[i] = .9; f.c[i] = 1; } }
+      forms.push(f); }
+
+    // 5: one tool on the left, carried out to many schools.
+    { const f = form(), b = wide, cols = tall ? 3 : 5, rows = tall ? 4 : 3, n = cols * rows;
+      const sx = b.x + b.w * (tall ? .13 : .09), sy = b.y + b.h / 2, rsrc = Math.min(b.h * .2, b.w * .1);
+      const gx0 = b.x + b.w * (tall ? .36 : .30), cw = (b.x + b.w - gx0) / cols, ch = b.h / rows, rt = Math.min(cw, ch) * .22;
+      for (let i = 0; i < N; i++) { const g = i % 10, k = Math.floor(i / 10) % n, tx = gx0 + (k % cols + .5) * cw, ty = b.y + (Math.floor(k / cols) + .5) * ch;
+        if (g < 2) disc(f, i, sx, sy, rsrc, S, .9, 1);
+        else if (g < 5) { const u = ru[i]; f.x[i] = sx + (tx - sx) * u; f.y[i] = sy + (ty - sy) * u + (rv[i] - .5) * 1.6; f.s[i] = 1.2; f.a[i] = .3; f.c[i] = 1; }
+        else disc(f, i, tx, ty, rt, S, .7, 0); }
+      forms.push(f); }
+
+    // 6: back to the cloud.
+    forms.push(tall ? cloud(.56, .26, .27, .11) : cloud(.77, .5, .14, .22));
+    dirty = true;
+  }
+
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const o = { x: 0, y: 0, k: 1 };
+  function pos(F, i, time) {
+    if (F.fl && F.fl[i] >= 0) { let u = (F.fl[i] + F.dir[i] * time * .03) % 1; if (u < 0) u += 1; const a = L.arc, m = 1 - u;
+      o.x = m * m * a.x0 + 2 * m * u * a.cx + u * u * a.x1 + F.x[i]; o.y = m * m * a.y0 + 2 * m * u * a.cy + u * u * a.y1 + F.y[i]; o.k = .15 + .85 * Math.sin(Math.PI * u); }
+    else { o.x = F.x[i]; o.y = F.y[i]; o.k = 1; }
+  }
+  let lastF = -1, lastT = 0;
+
+  function draw(time) {
+    const f = Math.min(forms.length - 1, Math.max(0, st.f));
+    const drift = Math.max(0, 1 - f, f - (forms.length - 2));          // the cloud breathes
+    const live = drift > 0;
+    if (!dirty && f === lastF && (!live || time - lastT < 1 / 40)) return;
+    dirty = false; lastF = f; lastT = time;
+    const i0 = Math.min(forms.length - 2, Math.floor(f)), t = f - i0, A = forms[i0], B = forms[i0 + 1], SP = B.sp || .45, DL = B.dl || delay;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    let cur = -1;
+    for (let i = 0; i < N; i++) {
+      const q = ease(Math.min(1, Math.max(0, t * (1 + SP) - DL[i] * SP)));
+      pos(A, i, time); const ax = o.x, ay = o.y, aa = A.a[i] * o.k;
+      pos(B, i, time);
+      const a = aa + (B.a[i] * o.k - aa) * q;
+      if (a < .012) continue;
+      let x = ax + (o.x - ax) * q, y = ay + (o.y - ay) * q;
+      const s = A.s[i] + (B.s[i] - A.s[i]) * q, c = q > .5 ? B.c[i] : A.c[i];
+      if (drift > 0) { x += Math.cos(time * .35 + phase[i]) * 3 * drift; y += Math.sin(time * .28 + phase[i] * 1.7) * 3 * drift; }
+      if (c !== cur) { ctx.fillStyle = c ? col.accent : col.fg; cur = c; }
+      ctx.globalAlpha = a; ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  colours(); build();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colours);
+  ScrollTrigger.addEventListener('refreshInit', build);
+  document.fonts.ready.then(build, build);
+  gsap.ticker.add(draw);
+
+  /* ---------------- The scroll timeline ---------------- */
+  gsap.fromTo(cv, { opacity: 0 }, { opacity: 1, duration: 1.4, ease: 'power1.out' });
+  gsap.fromTo(['.hero h1', '.hero .body'], { y: 48, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.08, delay: 0.1 });
+  gsap.set('.rise', { autoAlpha: 0, y: 36 });
+  gsap.set('.sc:not(.hero) .w>span', { yPercent: 118 });
+
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '#story', start: 'top top', end: 'bottom bottom', scrub: 0.9, invalidateOnRefresh: true } });
+  const show = (sel, at) => tl.set(sel, { autoAlpha: 1 }, at);
+  const words = (sel, at) => tl.fromTo(sel + ' .w>span', { yPercent: 118 }, { yPercent: 0, duration: 0.55, stagger: 0.035 }, at);
+  const rise = (sel, at) => tl.fromTo(sel, { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.09 }, at);
+  const leave = (sel, at) => tl.to(sel, { autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, at);
+  const morph = (to, at, d = 1.2) => tl.to(st, { f: to, duration: d, ease: 'none' }, at);
+
+  tl.to('.hero .in', { yPercent: -6, autoAlpha: 0, duration: 0.55, ease: 'power2.in' }, 0.25);
+  morph(1, 0.3, 1.5);
+  show('.gap', 1.2); words('.gap', 1.25); leave('.gap .in', 3.4);
+  morph(2, 3.5, 1.8);
+  show('.aim', 3.8); words('.aim', 3.85); leave('.aim .in', 6.0);
+  [['.room', 3], ['.screen', 4], ['.market', 5]].forEach(([sel, to], k) => { const at = 6.1 + k * 3.0;
+    morph(to, at, 1.3); show(sel, at + 0.8); words(sel, at + 0.85); rise(sel + ' .rise', at + 1.3); leave(sel + ' .in', at + 2.9); });
+  morph(6, 15.1, 1.3);
+  show('.end', 15.9); words('.end', 15.95); rise('.end .rise', 16.4);
+  tl.to({}, { duration: 0.6 }, 17.4);
+
+  window.__story = { total: tl.duration() };
+})();
+</script>
+</body>
+</html>
