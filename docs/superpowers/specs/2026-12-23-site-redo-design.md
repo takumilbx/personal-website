@@ -2,7 +2,7 @@
 
 Date: 2026-12-23
 Owner: Takumi Oshiyama
-Status: written for the owner's approval. Nothing here is built yet. Lines marked "builder's call" were decided by the builder and are the owner's to overrule.
+Status: approved by the owner in chat on 2026-12-23 ("Yes, I approve this design."), with one change he asked for in the same exchange: the home graphics should be fancier, with depth and more appearing on scroll ("right now it's just a dot and it's like 2D"). Section 5's graphics column describes the flat version he saw first; a 3D mockup was shown to him afterwards and section 11 item 5 tracks his answer. Nothing here is built yet. Lines marked "builder's call" were decided by the builder and are the owner's to overrule.
 Replaces: the look and the home page of `docs/superpowers/specs/2026-12-18-site-rebuild-design.md`. That document's content gate, image pipeline and deploy rules stay in force.
 
 ## 1. Intent
@@ -148,3 +148,4 @@ The owner approved the result of approach 1 as shown in the mockup. He left the 
 2. Scene 4's supporting line still names Japan and Bangkok as the two places the research compares.
 3. Whether a Research page should be written next, so scene 4's link has somewhere to go.
 4. Whether his photographs should also leave Creator, About and Links, or only the home page.
+5. Whether the 3D mockup is the right level of motion. It keeps the seven scenes and the copy, and changes the graphics: the dots sit in a 3D space that turns with scroll (a landscape with a wave of colour, a classroom seen from the back, a globe), and solid objects pop in as the reader scrolls (a device on each desk, a phone with videos leaving it, routes across the globe). If he accepts it, its source replaces `2026-12-23-home-story-mockup.src.html` and section 5's graphics column is rewritten to match before the plan is written.
